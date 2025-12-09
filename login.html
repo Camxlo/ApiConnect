@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <script>window.API_BASE = "/apimonitor/backend";</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link 
+    rel="preload" 
+    as="style" 
+    href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" 
+    onload="this.onload=null;this.rel='stylesheet'" 
+  >
+
+  <title>Api Connect — Iniciar Sesión</title>
+  <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Variables CSS -->
+  <style type="text/tailwindcss">
+    :root {
+      --primary-color: #FFC107;
+      --secondary-color: #4A2E00;
+      --background-color: #FFF8E1;
+      --surface-color: #FFFFFF;
+      --subtle-text-color: #8D6E63;
+      --input-background: #FFFDE7;
+      --accent-color: #FFA000;
+    }
+    body { font-family: 'Work Sans', sans-serif; }
+
+    .honeycomb {
+      position: absolute; 
+      width: 300px; 
+      height: 300px; 
+      opacity: .5; 
+      z-index: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><polygon points="60,30 90,45 90,75 60,90 30,75 30,45" style="fill:rgba(255,193,7,0.1)" /><polygon points="30,45 60,60 60,90 30,75" style="fill:rgba(255,160,0,0.1)"/><polygon points="60,60 90,45 90,75 60,90" style="fill:rgba(255,248,225,0.1)"/></svg>') 
+        no-repeat center/contain;
+    }
+
+    /* Estilos custom de radio */
+    input[type="radio"]:checked + label {
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      border-color: var(--accent-color);
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background-color)] text-[var(--secondary-color)]">
+  <div class="relative min-h-screen flex flex-col overflow-hidden">
+
+    <!-- Fondos decorativos -->
+    <div class="honeycomb top-[-50px] left-[-100px] rotate-12"></div>
+    <div class="honeycomb bottom-[-80px] right-[-120px] -rotate-12"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 flex items-center justify-between border-b border-b-[var(--input-background)] px-6 sm:px-10 py-5 bg-white/30 backdrop-blur-sm">
+      <div class="flex items-center gap-3">
+        <img 
+          src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg" 
+          alt="Logo Api Connect" 
+          class="w-10 h-10 rounded-full object-cover shadow-md"
+        />
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Api Connect</h1>
+      </div>
+      <nav aria-label="Acciones de usuario">
+        <a href="registro.html" 
+           class="text-sm font-medium hover:text-[var(--accent-color)] transition-colors">
+          Registrarse
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main -->
+    <main class="relative z-10 flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <section class="w-full max-w-lg space-y-8 p-8 sm:p-12 bg-[var(--surface-color)] rounded-2xl shadow-2xl shadow-yellow-900/10" aria-labelledby="login-title">
+        
+        <!-- Encabezado -->
+        <header class="text-center space-y-2">
+          <h2 id="login-title" class="text-3xl sm:text-4xl font-bold tracking-tight">Bienvenido a Api Connect</h2>
+          <p class="text-base text-[var(--subtle-text-color)]">Inicia sesión para gestionar tus colmenas</p>
+        </header>
+
+        <!-- Formulario -->
+        <form method="POST" action="#" class="space-y-6" aria-describedby="login-desc">
+          <p id="login-desc" class="sr-only">Formulario de inicio de sesión para apicultores y cooperativas</p>
+
+          
+
+          <!-- Inputs -->
+          <div class="space-y-4">
+            <div>
+              <label for="email" class="sr-only">Correo o Nombre de usuario</label>
+              <input id="email" name="email" type="email" autocomplete="username" required 
+                placeholder="Correo electronico"
+                class="appearance-none rounded-lg block w-full px-4 py-4 border-2 border-[var(--input-background)] bg-[var(--input-background)] placeholder-[var(--subtle-text-color)] focus:outline-none focus:ring-[var(--accent-color)] focus:border-[var(--accent-color)] transition-all" />
+            </div>
+            <div>
+              <label for="password" class="sr-only">Contraseña</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required 
+                placeholder="Contraseña"
+                class="appearance-none rounded-lg block w-full px-4 py-4 border-2 border-[var(--input-background)] bg-[var(--input-background)] placeholder-[var(--subtle-text-color)] focus:outline-none focus:ring-[var(--accent-color)] focus:border-[var(--accent-color)] transition-all" />
+  
+                
+            </div>
+          </div>
+
+          <!-- Olvidé contraseña -->
+          <div class="flex items-center justify-end">
+            <a href="#" class="text-sm font-medium text-[var(--subtle-text-color)] hover:text-[var(--accent-color)] transition-colors">
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+
+          <!-- Botón -->
+          <button type="submit" 
+            class="w-full py-4 px-4 rounded-lg text-base font-bold bg-[var(--primary-color)] text-[var(--secondary-color)] hover:bg-[var(--accent-color)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--accent-color)] transition-all transform hover:scale-105">
+            Iniciar Sesión
+          </button>
+
+          <!-- Registro -->
+          <p class="text-center text-base text-[var(--subtle-text-color)]">
+            ¿No tienes una cuenta?
+            <a href="registro.html" class="font-bold text-[var(--accent-color)] hover:underline">
+              Regístrate aquí
+            </a>
+          </p>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+<script src="./login.js"></script>
+</html>

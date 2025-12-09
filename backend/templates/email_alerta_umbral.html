@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerta de umbral — Api Connect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body style="margin:0; padding:0; background-color:#fcfbf8; font-family:'Work Sans','Noto Sans',sans-serif; color:#1c180d;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#fcfbf8; padding:0; margin:0;">
+      <tr>
+        <td align="center" style="padding:40px 20px;">
+          <!-- Contenedor principal -->
+          <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px; background:#ffffff; border:1px solid #e8e2ce; border-radius:16px; overflow:hidden;">
+            
+            <!-- Encabezado -->
+            <tr>
+              <td style="background:#f2b90d; padding:24px 0; text-align:center;">
+                <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+                     alt="Logo Api Connect" width="70" height="70"
+                     style="border-radius:50%; object-fit:cover; box-shadow:0 2px 4px rgba(0,0,0,.2); display:block; margin:0 auto 10px;">
+                <h1 style="margin:0; font-size:26px; color:#1c180d; font-weight:700;">Api Connect</h1>
+              </td>
+            </tr>
+
+            <!-- Cuerpo del mensaje -->
+            <tr>
+              <td style="padding:40px 30px 20px 30px;">
+                <h2 style="font-size:22px; margin-top:0; color:#1c180d;">⚠ Alerta: umbral excedido</h2>
+                <p style="font-size:16px; line-height:1.6; color:#706b5e;">
+                  Se ha detectado que una o más variables superaron los límites establecidos en los umbrales de tus colmenas.
+                </p>
+
+                <!-- Datos clave -->
+                <table cellpadding="0" cellspacing="0" width="100%" style="margin-top:25px; border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:10px; border:1px solid #e8e2ce; border-radius:8px; background:#fff7ed;">
+                      <p style="margin:0; font-size:15px;"><strong>Colmena:</strong> {{colmena}}</p>
+                      <p style="margin:6px 0 0 0; font-size:15px;"><strong>Variable:</strong> {{variable}}</p>
+                      <p style="margin:6px 0 0 0; font-size:15px;"><strong>Valor registrado:</strong> {{valor_actual}}</p>
+                      <p style="margin:6px 0 0 0; font-size:15px;"><strong>Umbral máximo permitido:</strong> {{umbral_max}}</p>
+                      <p style="margin:6px 0 0 0; font-size:15px;"><strong>Fecha y hora:</strong> {{fecha}}</p>
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="font-size:16px; line-height:1.6; color:#706b5e; margin-top:25px;">
+                  Te recomendamos revisar el estado actual de la colmena y verificar las condiciones ambientales o de ventilación.  
+                  Si el valor persiste fuera del rango, considera ajustar los umbrales o aplicar medidas correctivas.
+                </p>
+
+                <div style="text-align:center; margin:35px 0 25px 0;">
+                  <a href="https://app.apiconnect.co/umbrales"
+                     style="background-color:#f2b90d; color:#1c180d; text-decoration:none; padding:12px 30px; font-weight:600; border-radius:8px; display:inline-block; box-shadow:0 2px 4px rgba(0,0,0,.1);">
+                    Ver umbrales en Api Connect
+                  </a>
+                </div>
+
+                <p style="font-size:14px; color:#999; text-align:center; margin-top:30px;">
+                  Si el botón no funciona, copia y pega este enlace en tu navegador:<br>
+                  <a href="https://app.apiconnect.co/umbrales" style="color:#f2b90d; text-decoration:none;">https://app.apiconnect.co/umbrales</a>
+                </p>
+              </td>
+            </tr>
+
+            <!-- Pie -->
+            <tr>
+              <td style="background:#f4f0e7; padding:20px 30px; text-align:center; font-size:13px; color:#6b6b5e;">
+                © 2025 Api Connect — Monitoreo inteligente para la apicultura.  
+                <br>Esta alerta se genera automáticamente según tus configuraciones de umbral.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

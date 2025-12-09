@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Reportes</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d;
+      --secondary-color:#fcfbf8;
+      --text-color:#1c180d;
+      --subtle-text-color:#9c8749;
+      --border-color:#e8e2ce;
+      --background-color:#fcfbf8;
+      --accent-color:#f4f0e7;
+    }
+    body{ font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+    .bg-background-color{ background-color:var(--background-color); }
+    .text-text-color{ color:var(--text-color); }
+    .text-subtle-text-color{ color:var(--subtle-text-color); }
+    .border-border-color{ border-color:var(--border-color); }
+    .bg-secondary-color{ background-color:var(--secondary-color); }
+    .bg-accent-color{ background-color:var(--accent-color); }
+    .focus-primary:focus{ outline:none; box-shadow:0 0 0 3px var(--primary-color) inset; border-color:var(--primary-color); }
+  </style>
+</head>
+
+<body class="bg-background-color text-text-color">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex w-64 bg-white border-r border-border-color p-6 flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+             alt="Logo Api Connect"
+             class="w-12 h-12 rounded-full object-cover shadow-md"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+
+      <nav class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="estado.html">
+          <span class="material-symbols-outlined">monitoring</span><span>Estado</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[color:var(--primary-color)] text-gray-900 font-semibold" href="reportes.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="lotes.html">
+          <span class="material-symbols-outlined">inventory_2</span><span>Registro de lote</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="umbrales.html">
+          <span class="material-symbols-outlined">tune</span><span>Umbrales</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html">
+          <span class="material-symbols-outlined">bug_report</span>
+          <span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="recomendaciones.html">
+          <span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="comentarios.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Wrapper contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header -->
+      <header class="flex items-center justify-between border-b border-border-color px-6 lg:px-10 py-3 bg-secondary-color">
+        <!-- Acciones a la derecha -->
+        <div class="ml-auto relative">
+          <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                  aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+            <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="userMenu"
+              class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p class="text-xs text-gray-500">Conectado como</p>
+              <p id="user-name" class="font-semibold">—</p>
+            </div>
+            <button onclick="ApiAuth && ApiAuth.logout()"
+                    class="w-full text-left px-4 py-2 hover:bg-gray-50">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="flex-1 overflow-y-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-7xl mx-auto">
+          <div class="mb-8">
+            <h2 class="text-4xl font-bold">Reportes</h2>
+            <p class="text-subtle-text-color mt-2">Explora el historial de datos de tus colmenas.</p>
+          </div>
+
+          <!-- Filtros -->
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-3 mb-8">
+            <div class="md:col-span-3">
+              <label class="relative block">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-subtle-text-color">search</span>
+                <input id="q" type="text" placeholder="Buscar por colmena..."
+                       class="w-full rounded-md border border-border-color bg-accent-color py-3 pl-12 pr-4 text-text-color"/>
+              </label>
+            </div>
+            <div>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium">Fecha desde</span>
+                <input id="from" type="date" class="w-full rounded-md border border-border-color bg-secondary-color py-3 px-4 text-text-color"/>
+              </label>
+            </div>
+            <div>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium">Fecha hasta</span>
+                <input id="to" type="date" class="w-full rounded-md border border-border-color bg-secondary-color py-3 px-4 text-text-color"/>
+              </label>
+            </div>
+            <div class="flex items-end gap-4">
+              <button id="btnFilter" class="flex-1 rounded-md bg-accent-color px-6 py-3 font-bold">Filtrar</button>
+              <button id="btnExport" class="flex-1 rounded-md bg-[color:var(--primary-color)] px-6 py-3 font-bold">Exportar</button>
+            </div>
+          </div>
+
+          <!-- Tabla -->
+          <div class="overflow-x-auto rounded-md border border-border-color bg-secondary-color">
+            <table id="tbl" class="w-full text-left">
+              <thead>
+                <tr class="border-b border-border-color bg-accent-color/50">
+                  <th class="px-6 py-4 text-sm font-semibold">Colmena</th>
+                  <th class="px-6 py-4 text-sm font-semibold">Fecha y hora</th>
+                  <th class="px-6 py-4 text-sm font-semibold">Temp. interna (°C)</th>
+                  <th class="px-6 py-4 text-sm font-semibold">Temp. externa (°C)</th>
+                  <th class="px-6 py-4 text-sm font-semibold">Humedad (%)</th>
+                  <th class="px-6 py-4 text-sm font-semibold">CO₂ (nivel)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-color">
+                <tr id="row-empty"><td class="px-6 py-6 text-subtle-text-color" colspan="6">No hay lecturas para mostrar.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script>
+  const API = window.API_BASE || "/apimonitor";
+  const $  = (s, c=document)=>c.querySelector(s);
+  const $$ = (s, c=document)=>Array.from(c.querySelectorAll(s));
+
+  const q = $("#q");
+  const from = $("#from");
+  const to   = $("#to");
+  const btnFilter = $("#btnFilter");
+  const btnExport = $("#btnExport");
+  const tbody = $("#tbl tbody");
+  const rowEmpty = $("#row-empty");
+
+  // ——— utils
+  const z = n => String(n).padStart(2,"0");
+
+  // muestra como AAAA-MM-DD HH:mm:ss
+  const fmtDateTime = d => {
+    if (!(d instanceof Date)) d = new Date(d);
+    return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+  };
+
+  // convierte "2025-09-26 10:03:03" -> Date (añadiendo 'T' si hace falta)
+  function parseSQLDate(val){
+    if (!val) return null;
+    if (val instanceof Date) return val;
+    if (typeof val === "number") return new Date(val);
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return new Date(s.replace(" ", "T"));
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  const co2ES = v => ({VL:"Muy bajo",LO:"Bajo",MD:"Medio",HI:"Alto",VH:"Muy alto"})[(v||"").toUpperCase()] || (v||"--");
+
+  function firstOf(o, keys, fb){
+    for(const k of keys){ if(o?.[k]!==undefined && o?.[k]!==null && o?.[k]!=="") return o[k]; }
+    return fb;
+  }
+
+  // normaliza cada lectura para la tabla (PRIORIDAD timestamp_lectura)
+  function normalize(r){
+    const colmena = firstOf(r, ["colmena_nombre","colmena","nombre"], `Colmena ${r.colmena_id||""}`);
+
+    const ts = firstOf(r, [
+      "timestamp_lectura",    // <- viene de la BD lecturas
+      "fecha_hora",
+      "ts",
+      "timestamp"
+    ]);
+    const fecha = parseSQLDate(ts);
+
+    const ti  = firstOf(r, ["temperatura_interna","temp_interna","t_interna"]);
+    const te  = firstOf(r, ["temperatura_externa","temp_externa","t_externa"]);
+    const hum = firstOf(r, ["humedad","humidity"]);
+    const co2 = firstOf(r, ["co2_level","co2","co2_cat","co2_categoria"]);
+
+    return {
+      colmena,
+      fecha,
+      temp_int: ti ?? null,
+      temp_ext: te ?? null,
+      humedad: hum ?? null,
+      co2: co2ES(co2)
+    };
+  }
+
+  // usuario actual
+  async function ensureUser(){
+    try { const u = window.ApiAuth?.getUser?.(); if (u?.id) return u; } catch {}
+    const r = await fetch(`${API}/backend/session_check.php`, { credentials:"include" });
+    const j = await r.json(); return j.user || null;
+  }
+
+  // trae lecturas del backend (endpoint unificado)
+  async function fetchLecturas(apicultorId, dFrom=null, dTo=null){
+    const params = new URLSearchParams();
+    params.set("apicultor_id", apicultorId);
+    if (dFrom) params.set("from", dFrom);
+    if (dTo)   params.set("to",   dTo);
+
+    const url = `${API}/backend/lecturas_usuario.php?${params.toString()}`;
+
+    try {
+      const r = await fetch(url, { credentials:"include", cache:"no-store" });
+      const j = await r.json();
+      const rows = Array.isArray(j) ? j : (j.rows || j.data || j.lecturas || []);
+      // normalizamos y ordenamos DESC por fecha
+      return rows.map(normalize).sort((a,b)=> (b.fecha - a.fecha));
+    } catch { return []; }
+  }
+
+  // render tabla
+  function renderTable(rows){
+    tbody.innerHTML = "";
+    if (!rows.length){
+      tbody.appendChild(rowEmpty);
+      rowEmpty.classList.remove("hidden");
+      return;
+    }
+    rowEmpty.classList.add("hidden");
+
+    const html = rows.map(r => `
+      <tr>
+        <td class="px-6 py-4 text-sm">${r.colmena}</td>
+        <td class="px-6 py-4 text-sm text-subtle-text-color">${r.fecha?fmtDateTime(r.fecha):"--"}</td>
+        <td class="px-6 py-4 text-sm text-subtle-text-color">${r.temp_int??"--"}</td>
+        <td class="px-6 py-4 text-sm text-subtle-text-color">${r.temp_ext??"--"}</td>
+        <td class="px-6 py-4 text-sm text-subtle-text-color">${r.humedad??"--"}</td>
+        <td class="px-6 py-4 text-sm"><span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium">${r.co2}</span></td>
+      </tr>
+    `).join("");
+    tbody.insertAdjacentHTML("beforeend", html);
+  }
+
+  // filtros en cliente
+  function applyFilters(all){
+    const term = q.value.trim().toLowerCase();
+    const dFrom = from.value ? new Date(from.value+"T00:00:00") : null;
+    const dTo   = to.value   ? new Date(to.value+"T23:59:59")   : null;
+
+    return all.filter(r=>{
+      if (term && !r.colmena.toLowerCase().includes(term)) return false;
+      if (dFrom && r.fecha && r.fecha < dFrom) return false;
+      if (dTo   && r.fecha && r.fecha > dTo)   return false;
+      return true;
+    });
+  }
+
+  // export CSV (filtrado actual)
+  function exportCSV(rows){
+    const headers = ["Colmena","Fecha y hora","Temp. interna (°C)","Temp. externa (°C)","Humedad (%)","CO₂ (nivel)"];
+    const data = rows.map(r=>[
+      r.colmena,
+      r.fecha?fmtDateTime(r.fecha):"",
+      r.temp_int??"",
+      r.temp_ext??"",
+      r.humedad??"",
+      r.co2
+    ]);
+    const csv = [headers, ...data].map(row => row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv"});
+    const url  = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "reportes.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // flujo principal
+  let ALL_ROWS = [];
+
+  async function init(){
+    // normaliza <a href="/...">
+    document.querySelectorAll('a[href^="/"]').forEach(a=>{
+      const u=a.getAttribute('href'); if (/^\/[^/]/.test(u)) a.setAttribute('href',u.slice(1));
+    });
+
+    const user = await ensureUser();
+    if (!user?.id) return;
+
+    const rol = (user.rol || user.role || "").toLowerCase();
+    if (rol && rol !== "apicultor") { location.replace("coop.html"); return; }
+
+    const rows = await fetchLecturas(user.id, from.value || null, to.value || null);
+    ALL_ROWS = rows;
+    renderTable(applyFilters(ALL_ROWS));
+  }
+
+  // eventos
+  btnFilter.addEventListener("click", async (e)=>{
+    e.preventDefault();
+    const user = await ensureUser();
+    const rows = await fetchLecturas(user.id, from.value || null, to.value || null);
+    ALL_ROWS = rows;
+    renderTable(applyFilters(ALL_ROWS));
+  });
+  [q, from, to].forEach(el => el.addEventListener("input", () => renderTable(applyFilters(ALL_ROWS))));
+  btnExport.addEventListener("click", (e)=>{ e.preventDefault(); exportCSV(applyFilters(ALL_ROWS)); });
+
+  document.addEventListener("DOMContentLoaded", init);
+  
+  (function(){
+    const btn = document.getElementById('btnUserMenu');
+    const menu = document.getElementById('userMenu');
+    if (!btn || !menu) return;
+
+    // Pinta el nombre si ya lo tienes en localStorage vía auth_guard
+    try {
+      const u = window.ApiAuth?.getUser?.();
+      if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+    } catch {}
+
+    btn.addEventListener('click', () => {
+      const open = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    // Cierra al hacer click fuera
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+</script>
+</body>
+</html>

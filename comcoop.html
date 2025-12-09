@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Fuerza rutas relativas dentro de /apimonitor -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="auth_guard.js" defer></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Comentarios (Cooperativa)</title>
+
+  <!-- Fuentes e iconos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d;
+      --bg:#fcfbf8;           /* fondo claro */
+      --surface:#ffffff;      /* tarjetas */
+      --ink:#1c180d;          /* texto principal */
+      --muted:#6b6b5e;        /* texto secundario */
+      --border:#e8e2ce;       /* bordes suaves */
+      --accent:#f4f0e7;       /* fondo inputs */
+    }
+    body{ background:var(--bg); color:var(--ink); font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar (Cooperativa: solo Reportes y Comentarios) -->
+    <aside class="hidden lg:flex w-72 shrink-0 bg-[var(--surface)] border-r border-[var(--border)] p-6 flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect"
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="coop.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedadescoop.html">
+          <span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="comcoop.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header -->
+      <header class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-3">
+          <!-- botón menú móvil -->
+          <button id="openDrawer" class="lg:hidden flex h-10 w-10 items-center justify-center rounded-md bg-[var(--accent)]" aria-label="Abrir menú">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <h2 class="text-2xl sm:text-3xl font-bold">Comentarios</h2>
+        </div>
+        <!-- Acciones a la derecha -->
+        <div class="ml-auto relative">
+          <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                  aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+            <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="userMenu"
+              class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p class="text-xs text-gray-500">Conectado como</p>
+              <p id="user-name" class="font-semibold">—</p>
+            </div>
+            <button onclick="ApiAuth && ApiAuth.logout()"
+                    class="w-full text-left px-4 py-2 hover:bg-gray-50">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Controles -->
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div class="sm:w-72">
+            <label class="block text-sm font-medium mb-1 text-[var(--ink)]">Filtrar por apicultor</label>
+            <select id="filterApicultor" class="w-full rounded-md border border-[var(--border)] bg-[var(--accent)] px-3 py-2">
+              <!-- opciones por JS -->
+            </select>
+          </div>
+          <div class="sm:ml-auto">
+            <button id="btnExport" class="rounded-md bg-[var(--primary-color)] px-5 py-2 font-semibold">Exportar CSV</button>
+          </div>
+        </div>
+
+        <!-- Contenedor de grupos por apicultor -->
+        <section id="listado" class="space-y-8">
+          <!-- grupos renderizados por JS -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Drawer móvil (solo Reportes y Comentarios) -->
+  <div id="drawer" class="fixed inset-0 z-50 hidden">
+    <div id="backdrop" class="absolute inset-0 bg-black/30"></div>
+    <aside class="absolute left-0 top-0 h-full w-72 bg-white border-r border-[var(--border)] p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect"
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="coop.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="comcoop.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+  </div>
+
+  <script>
+    const API = (window.API_BASE || '/apimonitor') + '/backend';
+
+    /* Drawer móvil */
+    const drawer = document.getElementById('drawer');
+    const openDrawer = document.getElementById('openDrawer');
+    const backdrop = document.getElementById('backdrop');
+    openDrawer?.addEventListener('click', ()=> drawer.classList.remove('hidden'));
+    backdrop?.addEventListener('click', ()=> drawer.classList.add('hidden'));
+
+    /* Verifica sesión y rol cooperativa */
+    (async () => {
+      try {
+        const r = await fetch(`${API}/session_check.php`, {credentials:'include'});
+        const j = await r.json();
+        if (!r.ok || !j?.ok) return location.replace('login.html');
+        const role = String(j.user?.rol||j.user?.role||'').toLowerCase();
+        document.getElementById("user-name").textContent = j.user?.nombre || j.user?.email || '';
+        if (role !== 'cooperativa') location.replace('estado.html');
+      } catch { location.replace('login.html'); }
+    })();
+
+    // ---------- Utilidades ----------
+    const $ = (s, c=document)=>c.querySelector(s);
+    function formatDatePretty(iso){
+      const d = new Date((iso||'').replace(' ', 'T'));
+      if (isNaN(d)) return iso || '';
+      const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      return `${String(d.getDate()).padStart(2,'0')} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+    }
+    function renderStars(n){
+      n = Math.max(0, Math.min(5, parseInt(n||0,10)));
+      return `<span class="text-lg" style="color:var(--primary-color)">${'★'.repeat(n)}</span><span class="text-lg text-gray-300">${'★'.repeat(5-n)}</span>`;
+    }
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]));
+    }
+
+    const sel = $("#filterApicultor");
+    const listado = $("#listado");
+    let DATA = [];   // comentarios planos
+    let APIS = [];   // apicultores de la coop
+
+    async function loadData(){
+      const aid = parseInt(sel?.value||'0', 10) || 0;
+      const url = new URL(`${API}/coop_listar_comentarios.php`, location.origin);
+      if (aid) url.searchParams.set('apicultor_id', String(aid));
+      const r = await fetch(url, {credentials:'include', cache:'no-store'});
+      const j = await r.json();
+      if (!r.ok || !j?.ok) throw new Error(j?.error || 'No se pudo cargar');
+      DATA = j.rows || [];
+      APIS = j.apicultores || [];
+    }
+
+    function populateSelect(){
+      if (!APIS.length){
+        sel.innerHTML = '<option value="0">Todos los apicultores</option>';
+        return;
+      }
+      const opts = ['<option value="0">Todos los apicultores</option>']
+        .concat(APIS.map(a=>`<option value="${a.id}">${escapeHtml(a.nombre||('ID '+a.id))}</option>`));
+      sel.innerHTML = opts.join('');
+    }
+
+    function groupByApicultor(rows){
+      const map = new Map();
+      rows.forEach(r=>{
+        const key = r.apicultor_id || 0;
+        if(!map.has(key)) map.set(key, { apicultor_id:key, apicultor:r.apicultor_nombre||('ID '+key), items:[] });
+        map.get(key).items.push(r);
+      });
+      return Array.from(map.values());
+    }
+
+    function render(){
+      listado.innerHTML = '';
+      const groups = groupByApicultor(DATA);
+
+      if (!groups.length){
+        listado.innerHTML = `
+          <div class="text-center text-[var(--muted)] py-16 bg-[var(--surface)] rounded-lg border border-[var(--border)]">
+            No hay comentarios para el filtro seleccionado.
+          </div>`;
+        return;
+      }
+
+      groups.forEach(g=>{
+        const wrapper = document.createElement('section');
+        wrapper.className = 'bg-[var(--surface)] rounded-lg border border-[var(--border)] shadow-sm overflow-hidden';
+
+        const header = `
+          <div class="px-6 pt-6">
+            <h3 class="text-xl font-bold">Apicultor: ${escapeHtml(g.apicultor)}</h3>
+            <p class="text-sm text-[var(--muted)] mt-1">Comentarios de consumidores</p>
+          </div>`;
+
+        const ordered = g.items.slice().sort((a,b)=> (a.fecha < b.fecha ? 1 : -1));
+        const items = ordered.map((c, i, arr)=>`
+          <article class="${i < arr.length-1 ? 'border-b border-[var(--border)]' : ''} px-6 py-5">
+            <div class="flex items-center gap-3">
+              <div>
+                <p class="font-semibold">${c.codigo ? ('Lote '+escapeHtml(c.codigo)) : 'Sin código'}</p>
+                <p class="text-xs text-[var(--muted)]">${formatDatePretty(c.fecha||'')}</p>
+              </div>
+              <div class="ml-auto" aria-label="${c.calificacion||0} de 5">
+                ${renderStars(c.calificacion)}
+              </div>
+            </div>
+            <p class="mt-3 text-[var(--muted)]">${escapeHtml(c.texto_comentario||'')}</p>
+          </article>
+        `).join('');
+
+        wrapper.innerHTML = header + `<div class="mt-4">${items}</div>`;
+        listado.appendChild(wrapper);
+      });
+    }
+
+    async function boot(){
+      try{
+        await loadData();
+        populateSelect();
+        render();
+      }catch(e){
+        console.error(e);
+        listado.innerHTML = `
+          <div class="text-center text-red-600 py-16 bg-[var(--surface)] rounded-lg border border-[var(--border)]">
+            Error cargando comentarios.
+          </div>`;
+      }
+    }
+
+    // Export CSV del dataset actual (según filtro)
+    document.getElementById('btnExport').addEventListener('click', ()=>{
+      const rows = [["Apicultor","Lote","Fecha","Calificación","Comentario"]];
+      DATA.forEach(r=>{
+        rows.push([
+          r.apicultor_nombre || ('ID '+(r.apicultor_id||'')),
+          r.codigo || '',
+          r.fecha || '',
+          r.calificacion || 0,
+          String(r.texto_comentario||'').replace(/[\r\n]+/g,' ')
+        ]);
+      });
+      const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url  = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'comentarios_cooperativa.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    sel.addEventListener('change', boot);
+    boot();
+    (function(){
+    const btn = document.getElementById('btnUserMenu');
+    const menu = document.getElementById('userMenu');
+    if (!btn || !menu) return;
+
+    // Pinta el nombre si ya lo tienes en localStorage vía auth_guard
+    try {
+      const u = window.ApiAuth?.getUser?.();
+      if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+    } catch {}
+
+    btn.addEventListener('click', () => {
+      const open = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    // Cierra al hacer click fuera
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    })();
+  </script>
+</body>
+</html>

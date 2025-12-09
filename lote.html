@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base href="/apimonitor/">
+  <!-- Backend base -->
+  <script>window.API_BASE="/apimonitor/backend";</script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Detalle de lote</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{ --primary:#f2b90d; --bg:#fcfbf8; --surface:#ffffff; --ink:#1c180d; --muted:#6b6b5e; --border:#e8e2ce; --accent:#f4f0e7; }
+    body{ background:var(--bg); color:var(--ink); font-family:"Work Sans","Noto Sans",sans-serif; }
+    .star { transition: transform .08s ease; }
+    .star:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-3xl mx-auto p-6 sm:p-10">
+    <header class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-3">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect"
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <div>
+          <h1 id="pageTitle" class="text-2xl sm:text-3xl font-bold">Detalle del lote</h1>
+          <p id="subtitle" class="text-sm text-[var(--muted)] mt-1">Información y trazabilidad del lote</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="user-name" class="hidden"></span>
+        <a id="openRegistry" href="lotes.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[var(--primary)] font-semibold hover:opacity-90">
+          <span class="material-symbols-outlined">inventory_2</span> Registrar otro lote
+        </a>
+        <a id="downloadJson" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-gray-100 font-medium hover:bg-gray-200" href="#" download>Descargar JSON</a>
+      </div>
+    </header>
+
+    <section id="card" class="bg-[var(--surface)] rounded-xl border border-[var(--border)] shadow-sm p-6">
+      <div id="loader" class="text-center py-8">Cargando lote…</div>
+
+      <div id="content" class="hidden">
+        <div class="mb-6 p-4 rounded-lg bg-[var(--accent)] border border-[var(--border)]">
+          <p id="brief" class="text-sm text-[var(--muted)]">Descripción breve</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div><p class="text-sm text-[var(--muted)]">Lote ID</p>          <p id="f_id" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Origen / Floración</p><p id="f_origen" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Fecha de cosecha</p><p id="f_fecha" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Peso (kg)</p>       <p id="f_peso" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Apicultor</p>       <p id="f_apicultor" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Frascos</p>         <p id="f_frascos" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Estado</p>          <p id="f_estado" class="text-xl font-semibold">—</p></div>
+          <div><p class="text-sm text-[var(--muted)]">Lote externo</p>    <p id="f_loteext" class="text-xl font-semibold">—</p></div>
+        </div>
+
+        <div class="mt-6">
+          <p class="text-sm text-[var(--muted)]">Notas</p>
+          <p id="f_notas" class="mt-1 whitespace-pre-line">—</p>
+        </div>
+
+        <!-- Reseñas -->
+        <div class="mt-10">
+          <h3 class="text-xl font-bold mb-3">Comentarios y valoraciones</h3>
+
+          <div id="stars" class="flex gap-1 text-2xl cursor-pointer mb-2 select-none" aria-label="Valorar de 1 a 5">
+            <span class="star text-gray-300" data-value="1">★</span>
+            <span class="star text-gray-300" data-value="2">★</span>
+            <span class="star text-gray-300" data-value="3">★</span>
+            <span class="star text-gray-300" data-value="4">★</span>
+            <span class="star text-gray-300" data-value="5">★</span>
+          </div>
+
+          <textarea id="comment" class="w-full border border-[var(--border)] rounded-md p-2 mb-3" minlength="3" maxlength="2000" placeholder="Deja tu comentario..."></textarea>
+
+          <button id="sendReview" class="px-4 py-2 rounded-md bg-[var(--primary)] font-semibold hover:opacity-90">Enviar reseña</button>
+          <p id="msgReview" class="hidden text-green-600 text-sm mt-2">¡Reseña guardada!</p>
+          <p id="msgReviewErr" class="hidden text-red-600 text-sm mt-2">No se pudo guardar. Intenta de nuevo.</p>
+
+          <div id="comentarios" class="mt-6 space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-sm text-[var(--muted)]">
+      Escaneado con Api Connect — Transparencia de origen
+    </footer>
+  </main>
+
+  <script>
+    const BACK = window.API_BASE || '/apimonitor/backend';
+
+    function q(name){ return new URLSearchParams(location.search).get(name); }
+    function decodeBase64Url(s){
+      try{
+        s=s.replace(/-/g,'+').replace(/_/g,'/'); const pad=s.length%4; if(pad) s+='='.repeat(4-pad);
+        return JSON.parse(decodeURIComponent(escape(atob(s))));
+      }catch{ return null; }
+    }
+    function setText(id, val){ document.getElementById(id).textContent = (val===0 || val ? String(val) : '—'); }
+
+    async function fetchLoteByCodigo(codigo){
+      const url = `${BACK}/get_lote.php?codigo=${encodeURIComponent(codigo)}`;
+      const res = await fetch(url, {cache:'no-store'});
+      if(!res.ok) throw new Error('No se obtuvo lote: ' + res.status);
+      const j = await res.json();
+      return j.lote ?? j;        // backend devuelve {ok:true, lote:{...}}
+    }
+
+    let LOTE = null;
+    let jsonUrlObject = null;
+
+    function renderData(data){
+      LOTE = data;
+      const brief = `Origen: ${data.origen ?? '—'} · Fecha: ${data.fecha ?? '—'} · Peso: ${data.peso ?? '—'} kg · Estado: ${data.estado ?? '—'}`;
+      document.getElementById('brief').textContent = brief;
+
+      setText('f_id', data.codigo || data.id);
+      setText('f_origen', data.origen);
+      setText('f_fecha', data.fecha);
+      setText('f_peso', data.peso);
+      // ← nombre del apicultor (preferido), con fallback al campo antiguo
+      setText('f_apicultor', data.apicultor_nombre || data.apicultor || '—');
+      setText('f_frascos', data.frascos);
+      setText('f_estado', data.estado);
+      setText('f_loteext', data.lote_externo || data.loteext);
+      setText('f_notas', data.notas);
+
+      // Descargar JSON
+      if (jsonUrlObject) URL.revokeObjectURL(jsonUrlObject);
+      jsonUrlObject = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+      const a = document.getElementById('downloadJson');
+      a.href = jsonUrlObject;
+      a.download = `lote_${(data.codigo||'sin_codigo')}.json`;
+
+      document.getElementById('pageTitle').textContent = `Detalle del lote ${data.codigo || ''}`;
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
+    }
+
+    (async function init(){
+      const d = q('d'); const dObj = d && decodeBase64Url(d);
+      if (dObj){ renderData(dObj); return; }
+      const codigo = q('codigo');
+      if (!codigo){ document.getElementById('loader').textContent = "No se indicó código de lote"; return; }
+      try{ renderData(await fetchLoteByCodigo(codigo)); }
+      catch(err){ console.error(err); document.getElementById('loader').textContent = "Error al cargar lote"; }
+    })();
+
+    // —— Reseñas ——
+    let ratingValue = 0;
+    const starEls = Array.from(document.querySelectorAll("#stars .star"));
+    function paintStars(n){
+      starEls.forEach(s=>{
+        const v = parseInt(s.dataset.value,10);
+        s.classList.toggle("text-yellow-500", v <= n);
+        s.classList.toggle("text-gray-300", v > n);
+      });
+    }
+    starEls.forEach(star=>{
+      star.addEventListener("mouseenter", ()=> paintStars(parseInt(star.dataset.value,10)));
+      star.addEventListener("mouseleave", ()=> paintStars(ratingValue));
+      star.addEventListener("click", ()=>{ ratingValue = parseInt(star.dataset.value,10); paintStars(ratingValue); });
+    });
+
+    async function guardarResena(codigo, rating, comentario){
+      const body = new URLSearchParams({
+        texto_comentario: comentario || '',
+        calificacion: String(rating || 0),
+        codigo: String(codigo || '')
+      });
+      if (LOTE?.apicultor_id) body.append('apicultor_id', String(LOTE.apicultor_id));
+
+      const res = await fetch(`${BACK}/guardar_comentario.php`, {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body: body.toString()
+      });
+      const j = await res.json().catch(()=>null);
+      if (!res.ok || !j?.ok) throw new Error(j?.error || 'No se pudo guardar');
+      return j;
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function appendComentarioLocal({texto, calificacion}){
+      const box = document.getElementById('comentarios');
+      const when = new Date().toLocaleString();
+      const filled = '★★★★★'.slice(0, Math.max(0, Math.min(5, calificacion||0)));
+      const empty  = '☆☆☆☆☆'.slice((calificacion||0));
+      const card = document.createElement('div');
+      card.className = "border border-[var(--border)] rounded-lg p-4";
+      card.innerHTML = `
+        <div class="flex items-center gap-2 text-yellow-500" aria-label="${calificacion||0} de 5">
+          <span>${filled}<span class="text-gray-300">${empty}</span></span>
+          <span class="ml-2 text-xs text-[var(--muted)]">${when}</span>
+        </div>
+        <p class="mt-1 text-[var(--muted)]">${texto ? escapeHtml(texto) : '<i>Sin comentario</i>'}</p>
+      `;
+      box.prepend(card);
+    }
+
+    document.getElementById("sendReview").addEventListener("click", async ()=>{
+      const msgOk  = document.getElementById("msgReview");
+      const msgErr = document.getElementById("msgReviewErr");
+      msgOk.classList.add('hidden'); msgErr.classList.add('hidden');
+
+      const comment = document.getElementById("comment").value.trim();
+      if(!ratingValue && !comment){ alert("Agrega una valoración o un comentario."); return; }
+      const codigo = LOTE?.codigo || q('codigo') || '';
+      if (!codigo){ alert("No se reconoce el código del lote."); return; }
+
+      try{
+        await guardarResena(codigo, ratingValue, comment);
+        msgOk.classList.remove("hidden");
+        appendComentarioLocal({texto:comment, calificacion:ratingValue});
+        document.getElementById("comment").value = "";
+        ratingValue = 0; paintStars(0);
+        setTimeout(()=>msgOk.classList.add("hidden"), 2500);
+      }catch(e){
+        console.error(e);
+        msgErr.textContent = "No se pudo guardar. " + (e?.message || '');
+        msgErr.classList.remove("hidden");
+        setTimeout(()=>msgErr.classList.add("hidden"), 3000);
+      }
+    });
+
+    // Limpia URL blob cuando abandones
+    window.addEventListener('beforeunload', ()=>{ if (jsonUrlObject) URL.revokeObjectURL(jsonUrlObject); });
+  </script>
+</body>
+</html>

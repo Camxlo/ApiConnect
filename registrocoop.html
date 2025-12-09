@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Api Connect — Registro Cooperativa</title>
+
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <style type="text/tailwindcss"> :root { --primary-color: #f2b90d; } </style>
+</head>
+
+<body class="bg-[#fcfbf8] font-['Work_Sans']">
+  <div class="flex min-h-screen flex-col">
+    <!-- HEADER -->
+    <header class="relative z-10 flex items-center justify-between border-b border-gray-200 px-10 py-5 bg-white/30 backdrop-blur-sm">
+      <div class="flex items-center gap-3 text-[#1c180d]">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg" 
+             alt="Logo Api Connect" class="h-12 w-12 object-contain rounded-full shadow-md" />
+        <h1 class="text-2xl font-bold tracking-tight">Api Connect</h1>
+      </div>
+      <nav class="flex items-center gap-6">
+        <a href="registro.html" class="text-sm font-medium text-[#1c180d] hover:text-[var(--primary-color)] transition-colors">
+          Volver
+        </a>
+      </nav>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex flex-1 items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div class="w-full max-w-md space-y-8">
+        <div class="text-center">
+          <h2 class="mt-6 text-3xl font-bold text-[#1c180d]">Registro Cooperativa</h2>
+          <p class="mt-2 text-sm text-[#9c8749]">Completa los datos de tu cooperativa.</p>
+        </div>
+
+        <form id="registerFormCoop" class="mt-8 space-y-6" method="POST" action="#">
+          <p id="server-message" class="hidden text-sm" role="alert"></p>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombre de la cooperativa</label>
+            <input id="coop_name" name="coop_name" type="text" required placeholder="Nombre de la cooperativa"
+              class="block w-full rounded-lg bg-[#f4f0e7] px-3 py-4" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Correo</label>
+            <input id="email" name="email" type="email" required placeholder="correo@ejemplo.com" autocomplete="email"
+              class="block w-full rounded-lg bg-[#f4f0e7] px-3 py-4" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Teléfono (opcional)</label>
+            <input id="phone" name="telefono" type="tel" inputmode="tel" placeholder="+57XXXXXXXXXX" autocomplete="tel"
+              pattern="^\+?\d{10,15}$"
+              class="block w-full rounded-lg bg-[#f4f0e7] px-3 py-4" />
+            <p class="text-xs text-gray-500 mt-1">Usa formato internacional (opcional).</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Contraseña</label>
+            <input id="password" name="password" type="password" required minlength="6" placeholder="Contraseña" autocomplete="new-password"
+              class="block w-full rounded-lg bg-[#f4f0e7] px-3 py-4" />
+            <p class="text-xs text-gray-500 mt-1">Mínimo 6 caracteres.</p>
+            <p id="password-len-error" class="hidden mt-1 text-xs text-red-600">
+              La contraseña debe tener al menos 6 caracteres.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Confirmar contraseña</label>
+            <input id="confirm-password" name="confirm_password" type="password" required placeholder="Confirmar contraseña" autocomplete="new-password"
+              class="block w-full rounded-lg bg-[#f4f0e7] px-3 py-4" />
+            <p id="password-error" class="hidden mt-1 text-xs text-red-600">Las contraseñas no coinciden.</p>
+            <p id="password-ok" class="hidden mt-1 text-xs text-emerald-700">¡Coinciden!</p>
+          </div>
+
+          <button type="submit"
+            class="w-full rounded-lg bg-[var(--primary-color)] py-3 px-4 text-base font-bold text-[#1c180d] hover:bg-amber-500">
+            Registrarse
+          </button>
+
+          <p class="text-center text-sm text-[#9c8749]">
+            ¿Ya tienes una cuenta?
+            <a class="font-medium text-[var(--primary-color)] hover:text-amber-600" href="login.html">Inicia sesión</a>
+          </p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API = "/apimonitor";
+    const $ = s => document.querySelector(s);
+
+    // Validación de contraseñas en vivo
+    const pwd  = $('#password');
+    const pwd2 = $('#confirm-password');
+    const errLen   = $('#password-len-error');
+    const errMatch = $('#password-error');
+    const okMatch  = $('#password-ok');
+
+    function validatePasswords(){
+      const a = (pwd.value || '');
+      const b = (pwd2.value || '');
+
+      if (a.length > 0 && a.length < 6) errLen.classList.remove('hidden');
+      else errLen.classList.add('hidden');
+
+      if (b.length > 0) {
+        if (a !== b) {
+          errMatch.classList.remove('hidden');
+          okMatch.classList.add('hidden');
+        } else {
+          errMatch.classList.add('hidden');
+          okMatch.classList.toggle('hidden', a.length < 6);
+        }
+      } else {
+        errMatch.classList.add('hidden');
+        okMatch.classList.add('hidden');
+      }
+
+      return a.length >= 6 && a === b;
+    }
+    [pwd, pwd2].forEach(el => el.addEventListener('input', validatePasswords));
+
+    function normalizePhone(s){
+      s = (s||'').trim().replace(/\s+/g,'').replace(/[^\d+]/g,'');
+      if (!s) return '';
+      if (s[0] !== '+') {
+        if (/^57\d{10}$/.test(s)) return '+'+s;
+        if (/^\d{10}$/.test(s))   return '+57'+s;
+        return '+' + s.replace(/\D/g,'');
+      }
+      return s;
+    }
+
+    $('#registerFormCoop').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const coop_name = $('#coop_name').value.trim();
+      const email     = $('#email').value.trim();
+      const phone     = normalizePhone($('#phone').value);
+      const pass      = $('#password').value;
+
+      const msg = $('#server-message');
+      msg.classList.remove('hidden','text-emerald-700');
+      msg.classList.add('text-red-600');
+
+      if (!coop_name || !email){
+        msg.textContent = 'Completa el nombre de la cooperativa y el correo.';
+        return;
+      }
+      if (!validatePasswords()){
+        msg.textContent = 'Revisa la contraseña: mínimo 6 caracteres y que coincida la confirmación.';
+        return;
+      }
+
+      try{
+        const body = new URLSearchParams({
+          role:'cooperativa',
+          coop_name,
+          email,
+          password: pass,
+          ...(phone ? {telefono: phone} : {})
+        });
+        const r = await fetch(`${API}/backend/registro.php`, {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          credentials:'include',
+          body
+        });
+        const j = await r.json().catch(()=>null);
+        if (!r.ok || !j?.ok){
+          msg.textContent = j?.error || 'No se pudo registrar';
+          return;
+        }
+        msg.textContent = '¡Cooperativa creada! Revisa tu correo.';
+        msg.classList.remove('text-red-600');
+        msg.classList.add('text-emerald-700');
+        setTimeout(()=>location.href='login.html', 900);
+      }catch{
+        msg.textContent = 'Error de red';
+      }
+    });
+  </script>
+</body>
+</html>

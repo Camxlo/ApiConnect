@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Base y guard de sesión para cooperativa -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Enfermedades (Cooperativa)</title>
+
+  <!-- Fuentes e iconos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d;     
+      --bg:#fcfbf8;           
+      --surface:#ffffff;      
+      --ink:#1c180d;          
+      --muted:#6b6b5e;        
+      --border:#e8e2ce;       
+      --accent:#f4f0e7;       
+    }
+    body{ background:var(--bg); color:var(--ink); font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar (cooperativa) -->
+    <aside class="hidden lg:flex w-72 shrink-0 bg-[var(--surface)] border-r border-[var(--border)] p-6 flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect" 
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav id="coop-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="coop.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="enfermedadescoop.html">
+          <span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="comcoop.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header -->
+      <header class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-3">
+          <button id="openDrawer" class="lg:hidden flex h-10 w-10 items-center justify-center rounded-md bg-[var(--accent)]" aria-label="Abrir menú">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <h2 class="text-2xl sm:text-3xl font-bold">Enfermedades registradas</h2>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-4">
+          <button class="relative flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent)]" aria-label="Notificaciones">
+            <span class="material-symbols-outlined text-2xl">notifications</span>
+            <span class="absolute top-2 right-2 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+          </button>
+          <button class="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent)]" aria-label="Perfil">
+            <span class="material-symbols-outlined text-3xl">account_circle</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Controles -->
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div class="sm:w-72">
+            <label class="block text-sm font-medium mb-1 text-[var(--ink)]">Filtrar por apicultor</label>
+            <select id="filterApicultor" class="w-full rounded-md border border-[var(--border)] bg-[var(--accent)] px-3 py-2">
+              <!-- opciones por JS -->
+            </select>
+          </div>
+          <div class="sm:ml-auto flex items-center gap-3">
+            <span id="msgCoop" class="text-sm text-[var(--muted)]"></span>
+            <button id="btnExport" class="rounded-md bg-[var(--primary-color)] px-5 py-2 font-semibold">Exportar CSV</button>
+          </div>
+        </div>
+        <!-- Dropdown -->
+        <div id="userMenu"
+            class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-xs text-gray-500">Conectado como</p>
+            <p id="user-name" class="font-semibold">—</p>
+          </div>
+          <button onclick="ApiAuth && ApiAuth.logout()"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-50">
+            Cerrar sesión
+          </button>
+        </div>
+        <!-- Listado agrupado -->
+        <section id="listado" class="space-y-8">
+          <!-- contenido generado por JS -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Drawer móvil -->
+  <div id="drawer" class="fixed inset-0 z-50 hidden">
+    <div id="backdrop" class="absolute inset-0 bg-black/30"></div>
+    <aside class="absolute left-0 top-0 h-full w-72 bg-white border-r border-[var(--border)] p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect" 
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav id="coop-drawer-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="coop.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="enfermedadescoop.html">
+          <span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="comcoop.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+  </div>
+
+  <script>
+    const API = window.API_BASE || "/apimonitor";
+
+    // --- Drawer móvil ---
+    const drawer = document.getElementById('drawer');
+    const openDrawer = document.getElementById('openDrawer');
+    const backdrop = document.getElementById('backdrop');
+    openDrawer?.addEventListener('click', () => drawer.classList.remove('hidden'));
+    backdrop?.addEventListener('click', () => drawer.classList.add('hidden'));
+
+    // === Resaltar item activo en sidebar/drawer ===
+    (function(){
+      const here = (location.pathname.split('/').pop() || '').toLowerCase();
+      const markActive = (navId) => {
+        const nav = document.getElementById(navId);
+        if (!nav) return;
+        nav.querySelectorAll('a[href]').forEach(a => {
+          const file = a.getAttribute('href').replace(/^\//,'').split('?')[0].toLowerCase();
+          if (file === here) {
+            a.classList.remove('text-gray-700','hover:bg-gray-100','font-medium');
+            a.classList.add('bg-[var(--primary-color)]','text-gray-900','font-semibold');
+          }
+        });
+      };
+      markActive('coop-nav');
+      markActive('coop-drawer-nav');
+    })();
+
+    // === Utilidades ===
+    const $ = (s, c=document) => c.querySelector(s);
+    function formatDatePretty(iso){
+      const d = new Date(iso + "T00:00:00");
+      const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      if (isNaN(d.getTime())) return iso || '';
+      return `${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+    }
+
+    const listado = $("#listado");
+    const sel = $("#filterApicultor");
+    const msgCoop = $("#msgCoop");
+
+    let DATA_ENFERMEDADES = [];
+    let cargando = false;
+
+    function setMsg(text, type='info') {
+      if (!msgCoop) return;
+      msgCoop.textContent = text || '';
+      msgCoop.className = 'text-sm ' + (
+        type === 'error' ? 'text-red-600' :
+        type === 'ok' ? 'text-green-600' :
+        'text-[var(--muted)]'
+      );
+    }
+
+    async function cargarEnfermedadesCoop() {
+      cargando = true;
+      setMsg('Cargando enfermedades…');
+      try {
+        const res = await fetch(`${API}/backend/enfermedades_coop.php`, {
+          credentials: 'include'
+        });
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al cargar enfermedades');
+        DATA_ENFERMEDADES = json.data || [];
+        poblarSelect();
+        render();
+        setMsg('Datos actualizados.', 'ok');
+      } catch (err) {
+        console.error(err);
+        setMsg('No se pudieron cargar las enfermedades.', 'error');
+        listado.innerHTML = `
+          <div class="text-center text-[var(--muted)] py-16 bg-[var(--surface)] rounded-lg border border-[var(--border)]">
+            Error al cargar los datos.
+          </div>
+        `;
+      } finally {
+        cargando = false;
+      }
+    }
+
+    function poblarSelect(){
+      const opts = ['<option value="__all__">Todos los apicultores</option>']
+        .concat((DATA_ENFERMEDADES || []).map(g => `
+          <option value="${g.apicultor}">${g.apicultor}</option>
+        `));
+      sel.innerHTML = opts.join("");
+    }
+
+    function render(){
+      const filtro = sel.value || "__all__";
+      listado.innerHTML = "";
+      let grupos = DATA_ENFERMEDADES || [];
+      if (filtro !== "__all__") grupos = grupos.filter(g => g.apicultor === filtro);
+
+      if (!grupos.length){
+        listado.innerHTML = `
+          <div class="text-center text-[var(--muted)] py-16 bg-[var(--surface)] rounded-lg border border-[var(--border)]">
+            ${cargando ? 'Cargando…' : 'No hay registros para el filtro seleccionado.'}
+          </div>
+        `;
+        return;
+      }
+
+      grupos.forEach(grupo => {
+        const wrapper = document.createElement("section");
+        wrapper.className = "bg-[var(--surface)] rounded-lg border border-[var(--border)] shadow-sm overflow-hidden";
+        const header = `
+          <div class="px-6 pt-6">
+            <h3 class="text-xl font-bold">Apicultor: ${grupo.apicultor}</h3>
+            <p class="text-sm text-[var(--muted)] mt-1">Registros de enfermedades detectadas</p>
+          </div>
+        `;
+
+        const registros = grupo.registros || [];
+        const items = registros.map((r, i, arr) => `
+          <article class="${i < arr.length-1 ? 'border-b border-[var(--border)]' : ''} px-6 py-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold">${r.nombre || ''}</p>
+                <p class="text-xs text-[var(--muted)]">
+                  ${r.colmena || 'Colmena'}${r.colmena_codigo ? ' ('+r.colmena_codigo+')' : ''}
+                  • ${formatDatePretty(r.fecha)}
+                </p>
+              </div>
+              <span class="px-2 py-1 rounded-full text-xs font-semibold
+                ${r.gravedad === 'grave' ? 'bg-red-100 text-red-700' :
+                  r.gravedad === 'moderada' ? 'bg-yellow-100 text-yellow-700' :
+                  'bg-green-100 text-green-700'}">
+                ${r.gravedad || ''}
+              </span>
+            </div>
+            <p class="mt-2 text-[var(--muted)]">${r.descripcion || ''}</p>
+          </article>
+        `).join("");
+
+        wrapper.innerHTML = header + `<div class="mt-4">${items}</div>`;
+        listado.appendChild(wrapper);
+      });
+    }
+
+    // === Exportar CSV ===
+    function exportCSV(){
+      const filtro = sel.value || "__all__";
+      let grupos = DATA_ENFERMEDADES || [];
+      if (filtro !== "__all__") grupos = grupos.filter(g => g.apicultor === filtro);
+
+      const rows = [["Apicultor","Colmena","Enfermedad","Fecha","Gravedad","Descripción"]];
+      grupos.forEach(g => {
+        (g.registros || []).forEach(r => {
+          rows.push([
+            g.apicultor,
+            r.colmena || '',
+            r.nombre || '',
+            r.fecha || '',
+            r.gravedad || '',
+            (r.descripcion || '').replace(/[\r\n]+/g,' ')
+          ]);
+        });
+      });
+
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "enfermedades_cooperativa.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    sel.addEventListener("change", render);
+    document.getElementById("btnExport").addEventListener("click", exportCSV);
+    cargarEnfermedadesCoop();
+  </script>
+</body>
+</html>

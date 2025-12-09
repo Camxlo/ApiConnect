@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Fuerza a resolver rutas dentro de /apimonitor -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Enfermedades</title>
+
+  <!-- Fuentes y estilos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style type="text/tailwindcss">
+    :root { --primary-color:#f2b90d; --bg:#fcfbf8; --ink:#1c180d; --muted:#706b5e; --border:#e8e2ce; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24
+    }
+  </style>
+</head>
+<body class="bg-gray-50" style='font-family:"Work Sans","Noto Sans",sans-serif;'>
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+             alt="Logo Abeja Api Connect"
+             class="w-12 h-12 rounded-full object-cover shadow-md"/>
+        <h1 class="text-gray-800 text-lg font-bold">Api Connect</h1>
+      </div>
+
+      <nav id="app-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="estado.html">
+          <span class="material-symbols-outlined">monitoring</span><span>Estado</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="reportes.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="lotes.html">
+          <span class="material-symbols-outlined">inventory_2</span><span>Registro de Lote</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="umbrales.html">
+          <span class="material-symbols-outlined">tune</span><span>Umbrales</span>
+        </a>
+        <!-- ACTUAL: Enfermedades -->
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html">
+          <span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="recomendaciones.html">
+          <span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="comentarios.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <!-- Header: solo menú usuario -->
+      <header class="mb-6 flex justify-end items-center">
+        <div class="flex items-center gap-3">
+          <!-- Menú de usuario (igual que en estado.html) -->
+          <div class="relative">
+            <button id="userMenuBtn" class="h-10 w-10 flex items-center justify-center rounded-full bg-gray-100"
+                    aria-label="Perfil" aria-haspopup="menu" aria-expanded="false">
+              <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+            </button>
+            <div id="userMenu"
+                 class="absolute right-0 mt-2 w-64 rounded-lg border border-gray-200 bg-white shadow-lg hidden"
+                 role="menu" aria-labelledby="userMenuBtn">
+              <div class="px-4 py-3">
+                <p class="text-xs text-gray-500">Conectado como</p>
+                <p id="umName" class="text-sm font-semibold text-gray-900">—</p>
+              </div>
+              <div class="border-t border-gray-200"></div>
+              <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                      role="menuitem">
+                <span class="material-symbols-outlined text-gray-600">logout</span>
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="max-w-5xl mx-auto">
+        <!-- Título -->
+        <div class="mb-8">
+          <h2 class="text-3xl font-bold text-gray-800">Enfermedades</h2>
+          <p class="text-sm text-gray-500 mt-1">
+            Registra y gestiona enfermedades detectadas en tus colmenas.
+          </p>
+        </div>
+
+        <!-- Formulario de registro -->
+        <section class="mb-10 bg-[var(--bg)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
+          <h3 class="text-2xl font-semibold mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[var(--primary-color)]">add_circle</span>
+            Registrar nueva enfermedad
+          </h3>
+
+          <form id="formEnf" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Colmena</label>
+              <select id="colmena_id" required class="form-select w-full rounded-md border-gray-300 bg-white">
+                <option value="">Selecciona una colmena…</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Nombre de enfermedad</label>
+              <input type="text" id="nombre" required class="form-input w-full rounded-md border-gray-300"
+                     placeholder="Ej. Loque americana">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Fecha de detección</label>
+              <input type="date" id="fecha" required class="form-input w-full rounded-md border-gray-300">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Gravedad</label>
+              <select id="gravedad" required class="form-select w-full rounded-md border-gray-300">
+                <option value="leve">Leve</option>
+                <option value="moderada">Moderada</option>
+                <option value="grave">Grave</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium mb-1">Descripción</label>
+              <textarea id="descripcion" rows="3" class="form-textarea w-full rounded-md border-gray-300"
+                        placeholder="Síntomas observados, tratamientos aplicados, etc."></textarea>
+            </div>
+            <div class="md:col-span-2 flex justify-end gap-3 items-center">
+              <span id="msgForm" class="text-sm text-[var(--muted)]"></span>
+              <button type="submit"
+                      class="px-5 py-2 rounded-md bg-[var(--primary-color)] font-semibold hover:brightness-110">
+                Registrar
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filtros y contador -->
+        <section class="mb-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+          <div class="flex items-center gap-2">
+            <input id="q" type="text" placeholder="Buscar enfermedad o colmena…"
+                   class="form-input rounded-md border-gray-300">
+            <button id="btnRefresh"
+                    class="px-3 py-2 rounded-md bg-[var(--primary-color)] font-semibold hover:brightness-110">
+              Actualizar
+            </button>
+          </div>
+          <div>
+            <span class="inline-flex px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-semibold">
+              Registros: <b id="countEnf" class="ml-1">0</b>
+            </span>
+          </div>
+        </section>
+
+        <!-- Tabla -->
+        <section>
+          <div class="overflow-x-auto border border-[var(--border)] rounded-2xl bg-white">
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+              <thead class="bg-[var(--primary-color)]/20 text-gray-800 font-semibold">
+                <tr>
+                  <th class="px-4 py-2 text-left">Colmena</th>
+                  <th class="px-4 py-2 text-left">Enfermedad</th>
+                  <th class="px-4 py-2 text-left">Fecha</th>
+                  <th class="px-4 py-2 text-left">Gravedad</th>
+                  <th class="px-4 py-2 text-left">Descripción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaEnf" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        <!-- Dropdown -->
+        <div id="userMenu"
+            class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-xs text-gray-500">Conectado como</p>
+            <p id="user-name" class="font-semibold">—</p>
+          </div>
+          <button onclick="ApiAuth && ApiAuth.logout()"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-50">
+            Cerrar sesión
+          </button>
+        </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API = window.API_BASE || "/apimonitor";
+
+    // === Menú de usuario (copiado de estado.html) ===
+    (async function setupUserMenu(){
+      const btn   = document.getElementById("userMenuBtn");
+      const menu  = document.getElementById("userMenu");
+      const name  = document.getElementById("umName");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      async function getUser(){
+        try { if (window.ApiAuth?.getUser) { const u = ApiAuth.getUser(); if (u) return u; } } catch {}
+        try {
+          const r = await fetch(`${API}/backend/session_check.php`, { credentials:"include", cache:"no-store" });
+          const j = await r.json().catch(()=>null);
+          return (r.ok && j?.ok) ? j.user : null;
+        } catch { return null; }
+      }
+
+      const u = await getUser();
+      if (u) name.textContent = u.nombre || u.name || u.email || `Usuario ${u.id||''}`;
+
+      btn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.classList.contains("hidden")) {
+          const inside = btn.contains(e.target) || menu.contains(e.target);
+          if (!inside) { menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false"); }
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !menu.classList.contains("hidden")) {
+          menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false");
+        }
+      });
+      logoutBtn?.addEventListener("click", () => {
+        if (window.ApiAuth?.logout) ApiAuth.logout();
+        else location.href = `${API}/login.html`;
+      });
+    })();
+
+    // === Resaltar item activo del nav (igual que en estado.html) ===
+    (function () {
+      document.querySelectorAll('a[href^="/"]').forEach(a => {
+        const url = a.getAttribute('href');
+        if (/^\/[^/]/.test(url)) a.setAttribute('href', url.slice(1));
+      });
+      const here = (location.pathname.split('/').pop() || '').toLowerCase();
+      document.querySelectorAll('#app-nav a[href]').forEach(a=>{
+        const file = a.getAttribute('href').split('?')[0].toLowerCase();
+        if (file === here || (here === '' && file === 'estado.html')) {
+          a.classList.remove('text-gray-600','hover:bg-gray-100','font-medium');
+          a.classList.add('bg-[var(--primary-color)]','text-gray-900','font-semibold');
+        }
+      });
+    })();
+
+    // === Lógica de enfermedades ===
+    const $ = s => document.querySelector(s);
+    const tabla = $('#tablaEnf');
+    const q = $('#q');
+    const count = $('#countEnf');
+    const selectColmena = $('#colmena_id');
+    const msgForm = $('#msgForm');
+    let enfermedades = [];
+    let colmenas = [];
+    let cargando = false;
+
+    function setMsg(text, type='info') {
+      if (!msgForm) return;
+      msgForm.textContent = text || '';
+      msgForm.className = 'text-sm ' + (
+        type === 'error' ? 'text-red-600' :
+        type === 'ok' ? 'text-green-600' :
+        'text-[var(--muted)]'
+      );
+    }
+
+    async function cargarColmenas() {
+      try {
+        const res = await fetch(`${API}/backend/enfermedades_mis_colmenas.php`, {
+          credentials: 'include'
+        });
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al cargar colmenas');
+        colmenas = json.data || [];
+        selectColmena.innerHTML =
+          '<option value="">Selecciona una colmena…</option>' +
+          colmenas.map(c => `
+            <option value="${c.id}">
+              ${c.nombre || ('Colmena #'+c.id)}${c.codigo ? ' ('+c.codigo+')' : ''}
+            </option>
+          `).join('');
+      } catch (err) {
+        console.error(err);
+        setMsg('No se pudieron cargar las colmenas.', 'error');
+      }
+    }
+
+    async function cargarEnfermedades() {
+      cargando = true;
+      setMsg('Cargando enfermedades…');
+      try {
+        const res = await fetch(`${API}/backend/enfermedades_mias.php`, {
+          credentials: 'include'
+        });
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al cargar enfermedades');
+        enfermedades = json.data || [];
+        renderTabla();
+        setMsg('Datos actualizados.', 'ok');
+      } catch (err) {
+        console.error(err);
+        setMsg('No se pudieron cargar las enfermedades.', 'error');
+      } finally {
+        cargando = false;
+      }
+    }
+
+    function renderTabla() {
+      const term = (q.value || '').toLowerCase();
+      const filtradas = (enfermedades || []).filter(e => {
+        const col = (e.colmena_nombre || '').toLowerCase();
+        const enf = (e.nombre || '').toLowerCase();
+        return col.includes(term) || enf.includes(term);
+      });
+
+      if (!filtradas.length) {
+        tabla.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+              ${cargando ? 'Cargando…' : 'No hay registros para mostrar.'}
+            </td>
+          </tr>
+        `;
+        count.textContent = '0';
+        return;
+      }
+
+      tabla.innerHTML = filtradas.map(e => `
+        <tr class="hover:bg-[var(--bg)] transition">
+          <td class="px-4 py-2 font-medium">
+            ${e.colmena_nombre || 'Colmena #'+e.colmena_id}
+            ${e.colmena_codigo ? '<span class="text-xs text-gray-500 ml-1">('+e.colmena_codigo+')</span>' : ''}
+          </td>
+          <td class="px-4 py-2">${e.nombre || ''}</td>
+          <td class="px-4 py-2">${e.fecha_detectada || ''}</td>
+          <td class="px-4 py-2 capitalize">${e.gravedad || ''}</td>
+          <td class="px-4 py-2 text-gray-600">${e.descripcion || ''}</td>
+        </tr>
+      `).join('');
+      count.textContent = filtradas.length;
+    }
+
+    $('#formEnf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const colmenaId = parseInt(selectColmena.value, 10);
+      const nombre = ($('#nombre').value || '').trim();
+      const fecha = $('#fecha').value;
+      const gravedad = $('#gravedad').value;
+      const descripcion = ($('#descripcion').value || '').trim();
+
+      if (!colmenaId || !nombre || !fecha || !gravedad) {
+        setMsg('Por favor completa todos los campos obligatorios.', 'error');
+        return;
+      }
+
+      setMsg('Guardando…');
+      try {
+        const res = await fetch(`${API}/backend/enfermedades_save.php`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            colmena_id: colmenaId,
+            nombre,
+            fecha_detectada: fecha,
+            gravedad,
+            descripcion
+          })
+        });
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al guardar');
+
+        await cargarEnfermedades();
+        e.target.reset();
+        setMsg('Enfermedad registrada correctamente.', 'ok');
+      } catch (err) {
+        console.error(err);
+        setMsg('No se pudo guardar la enfermedad.', 'error');
+      }
+    });
+
+    q.addEventListener('input', renderTabla);
+    $('#btnRefresh').addEventListener('click', (e) => {
+      e.preventDefault();
+      cargarEnfermedades();
+    });
+
+    // Init
+    cargarColmenas();
+    cargarEnfermedades();
+  </script>
+</body>
+</html>

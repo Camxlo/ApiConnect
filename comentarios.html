@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor/backend";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Comentarios</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d; --bg:#fcfbf8; --surface:#ffffff; --ink:#1c180d;
+      --muted:#6b6b5e; --border:#e8e2ce; --accent:#f4f0e7;
+    }
+    body{ background:var(--bg); color:var(--ink); font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar (desktop) -->
+    <aside class="hidden lg:flex w-72 shrink-0 bg-[var(--surface)] border-r border-[var(--border)] p-6 flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect" src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav class="flex flex-col gap-2" id="app-nav">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/estado.html"><span class="material-symbols-outlined">monitoring</span><span>Estado</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/reportes.html"><span class="material-symbols-outlined">assessment</span><span>Reportes</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/lotes.html"><span class="material-symbols-outlined">inventory_2</span><span>Registro de lote</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/umbrales.html"><span class="material-symbols-outlined">tune</span><span>Umbrales</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html"><span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/recomendaciones.html"><span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="/apimonitor/comentarios.html"><span class="material-symbols-outlined">chat</span><span>Comentarios</span></a>
+      </nav>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header -->
+      <header class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-3">
+          <button id="openDrawer" class="lg:hidden flex h-10 w-10 items-center justify-center rounded-md bg-[var(--accent)]" aria-label="Abrir menú">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <h2 class="text-2xl sm:text-3xl font-bold">Comentarios</h2>
+        </div>
+        <!-- Acciones a la derecha -->
+        <div class="ml-auto relative">
+          <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                  aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+            <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="userMenu"
+              class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p class="text-xs text-gray-500">Conectado como</p>
+              <p id="user-name" class="font-semibold">—</p>
+            </div>
+            <button onclick="ApiAuth && ApiAuth.logout()"
+                    class="w-full text-left px-4 py-2 hover:bg-gray-50">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main -->
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8">
+        <p class="text-sm text-[var(--muted)] mb-6">Opiniones de tus clientes sobre tus lotes.</p>
+
+        <!-- Filtros -->
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <input id="qCodigo" type="text" placeholder="Filtrar por código de lote (ej. 2025-001)" class="form-input rounded-md border-[var(--border)]">
+          <button id="btnBuscar" class="px-3 py-2 rounded-md bg-[var(--primary-color)]">Buscar</button>
+          <button id="btnLimpiar" class="px-3 py-2 rounded-md bg-gray-100">Limpiar</button>
+        </div>
+
+        <section class="bg-[var(--surface)] rounded-lg border border-[var(--border)] shadow-sm overflow-hidden">
+          <div id="list" class="p-6 space-y-6">
+            <div id="loading" class="text-center text-[var(--muted)]">Cargando comentarios…</div>
+          </div>
+          <div id="empty" class="hidden p-6 text-center text-[var(--muted)]">
+            Aún no tienes comentarios.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Drawer móvil -->
+  <div id="drawer" class="fixed inset-0 z-50 hidden">
+    <div id="backdrop" class="absolute inset-0 bg-black/30"></div>
+    <aside class="absolute left-0 top-0 h-full w-72 bg-white border-r border-[var(--border)] p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect" src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/estado.html"><span class="material-symbols-outlined">monitoring</span><span>Estado</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/reportes.html"><span class="material-symbols-outlined">assessment</span><span>Reportes</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/lotes.html"><span class="material-symbols-outlined">inventory_2</span><span>Registro de lote</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/umbrales.html"><span class="material-symbols-outlined">tune</span><span>Umbrales</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/calefaccion.html"><span class="material-symbols-outlined">thermostat</span><span>Calefacción</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md" href="/apimonitor/recomendaciones.html"><span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="/apimonitor/comentarios.html"><span class="material-symbols-outlined">chat</span><span>Comentarios</span></a>
+      </nav>
+    </aside>
+  </div>
+
+  <script>
+    const BACK = window.API_BASE || '/apimonitor/backend';
+
+    // Drawer móvil
+    const drawer = document.getElementById('drawer');
+    const openDrawer = document.getElementById('openDrawer');
+    const backdrop  = document.getElementById('backdrop');
+    openDrawer?.addEventListener('click', ()=> drawer.classList.remove('hidden'));
+    backdrop?.addEventListener('click', ()=> drawer.classList.add('hidden'));
+
+    // Utilidades
+    const $ = s => document.querySelector(s);
+    function stars(n){
+      n = Math.max(0, Math.min(5, parseInt(n||0,10)));
+      return '★★★★★'.slice(0,n) + '<span class="text-gray-300">'+ '☆☆☆☆☆'.slice(n) + '</span>';
+    }
+    function fmtDate(iso){
+      try{ return new Date(iso.replace(' ','T')).toLocaleString(); }catch{ return iso||''; }
+    }
+    function escapeHtml(s){
+      return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // Carga de sesión + comentarios
+    let SESSION_USER = null;
+    async function ensureSession(){
+      const r = await fetch(`${BACK}/session_check.php`, {credentials:'include', cache:'no-store'});
+      const j = await r.json().catch(()=>null);
+      if (!j?.ok || !j?.user) { location.replace('/apimonitor/login.html'); return; }
+      SESSION_USER = j.user;
+      const name = SESSION_USER.name || SESSION_USER.nombre || SESSION_USER.email || ('Usuario '+SESSION_USER.id);
+      const span = document.getElementById('user-name'); if (span) span.textContent = name;
+    }
+
+    async function fetchComentarios(params={}){
+      const q = new URLSearchParams(params);
+      const url = `${BACK}/listar_comentarios.php` + (q.toString()?`?${q}`:'');
+      const r = await fetch(url, {credentials:'include', cache:'no-store'});
+      const j = await r.json().catch(()=>null);
+      if (!r.ok || !j?.ok) throw new Error(j?.error||'Error al listar comentarios');
+      // esperados: j.rows = [{id, texto_comentario, calificacion, fecha, codigo, lote_id, ...}]
+      return j.rows || j.data || [];
+    }
+
+    function renderLista(rows){
+      const cont = document.getElementById('list');
+      const empty= document.getElementById('empty');
+      const loading = document.getElementById('loading');
+      loading?.classList.add('hidden');
+      cont.innerHTML = '';
+
+      if (!rows.length){
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      cont.innerHTML = rows.map(r=>{
+        const cod = r.codigo || (r.lote_codigo || '');
+        const link = cod ? `<a class="text-blue-700 hover:underline" href="/apimonitor/lote.html?codigo=${encodeURIComponent(cod)}">${escapeHtml(cod)}</a>` : '';
+        return `
+        <article class="pb-6 border-b border-[var(--border)] last:border-0">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              ${cod ? `<p class="text-sm text-[var(--muted)]">Lote: ${link}</p>` : ''}
+              <p class="text-xs text-[var(--muted)]">${fmtDate(r.fecha || r.created_at || '')}</p>
+            </div>
+            <div class="flex gap-1 text-lg text-yellow-500" aria-label="${r.calificacion||0} de 5">
+              ${stars(r.calificacion||0)}
+            </div>
+          </div>
+          <p class="mt-2 text-[var(--muted)]">${escapeHtml(r.texto_comentario || r.comentario || '') || '<i>Sin comentario</i>'}</p>
+        </article>`;
+      }).join('');
+    }
+
+    async function cargar(){
+      await ensureSession();
+      try{
+        const term = ($('#qCodigo').value||'').trim();
+        const rows = await fetchComentarios({ q: term, mine: '1', limit: '100' }); // 'mine=1' si tu endpoint lo soporta
+        renderLista(rows);
+      }catch(e){
+        const cont = document.getElementById('list');
+        cont.innerHTML = `<div class="text-red-700">No se pudo cargar comentarios.</div>`;
+        console.error(e);
+      }
+    }
+
+    // Filtros
+    document.getElementById('btnBuscar')?.addEventListener('click', cargar);
+    document.getElementById('btnLimpiar')?.addEventListener('click', ()=>{
+      $('#qCodigo').value=''; cargar();
+    });
+
+    // Boot
+    cargar();
+    (function(){
+      const btn = document.getElementById('btnUserMenu');
+      const menu = document.getElementById('userMenu');
+      if (!btn || !menu) return;
+
+      // Pinta el nombre si ya lo tienes en localStorage vía auth_guard
+      try {
+        const u = window.ApiAuth?.getUser?.();
+        if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+      } catch {}
+
+      btn.addEventListener('click', () => {
+        const open = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', open);
+        btn.setAttribute('aria-expanded', String(!open));
+      });
+
+      // Cierra al hacer click fuera
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Api Connect — Selección de Rol</title>
+
+  <!-- Fuentes e iconos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style type="text/tailwindcss">
+    :root { --primary-color: #f2b90d; }
+  </style>
+</head>
+<body class="bg-[#fcfbf8] font-['Work_Sans']">
+  <div class="flex min-h-screen flex-col">
+    <!-- HEADER con logo -->
+    <header class="relative z-10 flex items-center justify-between border-b border-gray-200 px-10 py-5 bg-white/30 backdrop-blur-sm">
+      <div class="flex items-center gap-3 text-[#1c180d]">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg" 
+             alt="Logo Api Connect" class="h-12 w-12 object-contain rounded-full shadow-md" />
+        <h1 class="text-2xl font-bold tracking-tight">Api Connect</h1>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex flex-1 items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div class="w-full max-w-md space-y-8 text-center">
+        <h2 class="text-2xl font-bold text-[#1c180d]">Selecciona tu rol</h2>
+        <p class="text-sm text-[#9c8749]">Elige cómo deseas registrarte</p>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 mt-6">
+          <a href="registroapi.html" 
+             class="flex flex-col items-center justify-center p-6 rounded-lg border-2 bg-[#f4f0e7] text-[#1c180d] hover:border-[var(--primary-color)] hover:bg-amber-50 transition-all">
+            <span class="material-symbols-outlined text-5xl text-[var(--primary-color)]">person</span>
+            <span class="mt-2 text-lg font-medium">Apicultor</span>
+          </a>
+
+          <a href="registrocoop.html" 
+             class="flex flex-col items-center justify-center p-6 rounded-lg border-2 bg-[#f4f0e7] text-[#1c180d] hover:border-[var(--primary-color)] hover:bg-amber-50 transition-all">
+            <span class="material-symbols-outlined text-5xl text-[var(--primary-color)]">groups</span>
+            <span class="mt-2 text-lg font-medium">Cooperativa</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

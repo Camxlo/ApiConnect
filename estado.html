@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Fuerza a resolver rutas dentro de /apimonitor -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Dashboard</title>
+
+  <!-- Fuentes y estilos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style type="text/tailwindcss">
+    :root { --primary-color: #f2b90d; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24
+    }
+  </style>
+</head>
+<body class="bg-gray-50" style='font-family:"Work Sans","Noto Sans",sans-serif;'>
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+             alt="Logo Abeja Api Connect"
+             class="w-12 h-12 rounded-full object-cover shadow-md"/>
+        <h1 class="text-gray-800 text-lg font-bold">Api Connect</h1>
+      </div>
+
+      <nav id="app-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="estado.html">
+          <span class="material-symbols-outlined">monitoring</span>
+          <span>Estado</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="reportes.html">
+          <span class="material-symbols-outlined">assessment</span>
+          <span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="lotes.html">
+          <span class="material-symbols-outlined">inventory_2</span>
+          <span>Registro de Lote</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="umbrales.html">
+          <span class="material-symbols-outlined">tune</span>
+          <span>Umbrales</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html">
+          <span class="material-symbols-outlined">bug_report</span>
+          <span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="recomendaciones.html">
+          <span class="material-symbols-outlined">recommend</span>
+          <span>Recomendaciones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="comentarios.html">
+          <span class="material-symbols-outlined">chat</span>
+          <span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <!-- Header -->
+      <header class="mb-6 flex justify-between items-center">
+        <div class="ml-auto flex items-center gap-3">
+          <button id="btnNueva" type="button"
+                  class="rounded-md bg-[var(--primary-color)] px-4 py-2 font-semibold text-gray-900 hover:brightness-95">
+            <span class="material-symbols-outlined align-middle mr-1">add</span> Nueva colmena
+          </button>
+
+          <!-- Menú de usuario -->
+          <div class="relative">
+            <button id="userMenuBtn" class="h-10 w-10 flex items-center justify-center rounded-full bg-gray-100"
+                    aria-label="Perfil" aria-haspopup="menu" aria-expanded="false">
+              <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+            </button>
+
+            <!-- Dropdown -->
+            <div id="userMenu"
+                class="absolute right-0 mt-2 w-64 rounded-lg border border-gray-200 bg-white shadow-lg hidden"
+                role="menu" aria-labelledby="userMenuBtn">
+              <div class="px-4 py-3">
+                <p class="text-xs text-gray-500">Conectado como</p>
+                <p id="umName" class="text-sm font-semibold text-gray-900">—</p>
+              </div>
+              <div class="border-t border-gray-200"></div>
+              <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                      role="menuitem">
+                <span class="material-symbols-outlined text-gray-600">logout</span>
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Panel crear colmena -->
+      <section id="panel-nueva" class="hidden mb-6">
+        <form id="form-nueva" class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="nc-nombre" class="block text-sm font-medium text-gray-700 mb-1">Nombre de la colmena</label>
+            <input id="nc-nombre" name="nombre" type="text" required autocomplete="off"
+                   class="w-full rounded-md border-gray-300 bg-gray-50 px-3 py-2">
+          </div>
+          <div>
+            <label for="nc-dias" class="block text-sm font-medium text-gray-700 mb-1">
+              Días estimados hasta cosecha (opcional)
+            </label>
+            <input id="nc-dias" name="dias_estimados_cosecha" type="number" min="1" step="1" autocomplete="off"
+                  class="w-full rounded-md border-gray-300 bg-gray-50 px-3 py-2" placeholder="p. ej., 21">
+          </div>
+          <div>
+            <label for="nc-ubic" class="block text-sm font-medium text-gray-700 mb-1">Ubicación (opcional)</label>
+            <input id="nc-ubic" name="ubicacion" type="text" autocomplete="off"
+                   class="w-full rounded-md border-gray-300 bg-gray-50 px-3 py-2">
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="btnGuardar" type="submit" class="rounded-md bg-[var(--primary-color)] px-4 py-2 font-semibold text-gray-900 hover:brightness-95">
+              Guardar
+            </button>
+            <button id="btnCancelar" type="button" class="rounded-md border px-4 py-2">Cancelar</button>
+          </div>
+          <p id="nc-msg" class="col-span-full text-sm text-gray-600 hidden"></p>
+        </form>
+      </section>
+
+      <!-- Estado de las colmenas -->
+      <section class="mb-8">
+        <div class="mb-4">
+          <h2 class="text-2xl font-bold text-gray-700">Estado de las colmenas</h2>
+          <p class="text-sm text-gray-500">Temperatura interna, temperatura externa, humedad y CO₂ por colmena.</p>
+        </div>
+
+        <!-- Grid dinámico -->
+        <div id="grid-colmenas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="hidden mt-8 rounded-lg border border-gray-200 bg-white p-8 text-center">
+          <p class="text-gray-700 font-medium">Aún no tienes colmenas registradas.</p>
+          <p class="text-gray-500 text-sm mt-1">Crea tu primera colmena para comenzar a ver su estado aquí.</p>
+          <button id="btnNueva2" class="mt-4 rounded-md bg-[var(--primary-color)] px-4 py-2 font-semibold text-gray-900 hover:brightness-95">
+            Crear colmena
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Script -->
+  <script>
+  // ====== CONFIG / NAV ======
+  (async function setupUserMenu(){
+    const API_ROOT = window.API_BASE || "/apimonitor";
+    const btn   = document.getElementById("userMenuBtn");
+    const menu  = document.getElementById("userMenu");
+    const name  = document.getElementById("umName");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    async function getUser(){
+      try { if (window.ApiAuth?.getUser) { const u = ApiAuth.getUser(); if (u) return u; } } catch {}
+      try {
+        const r = await fetch(`${API_ROOT}/backend/session_check.php`, { credentials:"include", cache:"no-store" });
+        const j = await r.json().catch(()=>null);
+        return (r.ok && j?.ok) ? j.user : null;
+      } catch { return null; }
+    }
+
+    const u = await getUser();
+    if (u) name.textContent = u.nombre || u.name || u.email || `Usuario ${u.id||''}`;
+
+    btn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.classList.contains("hidden")) {
+        const clickInside = btn.contains(e.target) || menu.contains(e.target);
+        if (!clickInside) { menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false"); }
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.classList.contains("hidden")) {
+        menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false");
+      }
+    });
+    logoutBtn?.addEventListener("click", () => {
+      if (window.ApiAuth?.logout) ApiAuth.logout();
+      else location.href = `${API_ROOT}/login.html`;
+    });
+  })();
+
+  (function () {
+    document.querySelectorAll('a[href^="/"]').forEach(a => {
+      const url = a.getAttribute('href');
+      if (/^\/[^/]/.test(url)) a.setAttribute('href', url.slice(1));
+    });
+    const here = (location.pathname.split('/').pop() || '').toLowerCase();
+    document.querySelectorAll('#app-nav a[href]').forEach(a=>{
+      const file = a.getAttribute('href').split('?')[0].toLowerCase();
+      if (file === here || (here === '' && file === 'estado.html')) {
+        a.classList.remove('text-gray-600','hover:bg-gray-100','font-medium');
+        a.classList.add('bg-[var(--primary-color)]','text-gray-900','font-semibold');
+      }
+    });
+  })();
+
+  // ===== Utils =====
+  const API = window.API_BASE || "/apimonitor";
+  const z = n => String(n).padStart(2,'0');
+
+  function co2CategoryText(code) {
+    switch((code||'').toUpperCase()) {
+      case "VL": return "Muy bajo";
+      case "LO": return "Bajo";
+      case "MD": return "Medio";
+      case "HI": return "Alto";
+      case "VH": return "Muy alto";
+      default: return (code && typeof code === 'string') ? code : "--"; // si viene texto directo
+    }
+  }
+
+  function fmtFecha(d) {
+    return `${z(d.getDate())}-${z(d.getMonth()+1)}-${String(d.getFullYear()).slice(-2)} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+  }
+
+  function parseSQLDate(val){
+    if (!val) return null;
+    if (val instanceof Date) return val;
+    if (typeof val === "number") return new Date(val);
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return new Date(s.replace(" ", "T"));
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function firstOf(obj, keys, fallback = undefined){
+    for (const k of keys){
+      if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+    }
+    return fallback;
+  }
+
+  function toNum(v){
+    if (v === undefined || v === null || v === "") return undefined;
+    if (typeof v === "string") v = v.replace(",", ".").trim();
+    const n = Number.parseFloat(v);
+    return Number.isFinite(n) ? n : undefined;
+  }
+
+  // 🔧 Normaliza fila de backend + expone id/días/cosecha
+  function normalizeRow(row, idx=1){
+    const base = row || {};
+    const nested = base.ultima_lectura || base.lectura || base.last_reading || base.ultima || {};
+    const r = { ...base, ...nested };
+
+    const id = firstOf(r, ["id","colmena_id"], null);
+    const nombre = firstOf(r, ["nombre","colmena_nombre","codigo","colmena"], `Colmena ${z(idx)}`);
+
+    const tiRaw = firstOf(r, ["temperatura_interna","temp_interna","temp_int","t_interna","t_int","temperaturaInterna","tempInterna","ti"]);
+    const teRaw = firstOf(r, ["temperatura_externa","temp_externa","temp_ext","t_externa","t_ext","temperaturaExterna","tempExterna","te"]);
+    const huRaw = firstOf(r, ["humedad","hum","humidity","humedad_relativa"]);
+    const co2Raw = firstOf(r, ["co2_cat","co2","co2_level","co2_categoria"]);
+
+    // Fecha de la última lectura (si existiera) y fecha de creación
+    const lastRaw  = firstOf(r, ["timestamp_lectura","ultima_fecha","last_ts","fecha_hora","fecha","ts","timestamp"]);
+    const createdRaw = firstOf(r, ["created_at","fecha_creacion","creado_en"]);
+
+    let lastTs  = parseSQLDate(lastRaw);
+    const created = parseSQLDate(createdRaw);
+
+    // Si vienen 'fecha' y 'hora' separados, construir last_ts
+    if (!lastTs) {
+      const fOnly = firstOf(r, ["fecha"], null);
+      const hOnly = firstOf(r, ["hora"], null);
+      if (fOnly || hOnly) {
+        const s = `${(fOnly||"").trim()} ${(hOnly||"").trim()}`.trim();
+        const d = parseSQLDate(s);
+        if (d) lastTs = d;
+      }
+    }
+
+    // NUEVOS: días estimados y estado de cosecha
+    const diasEst = firstOf(r, ["dias_estimados_cosecha","dias_estimados"], null);
+    const cosechada = Number(firstOf(r, ["cosechada"], 0)) === 1;
+    const fechaCosecha = parseSQLDate(firstOf(r, ["fecha_cosecha"], null));
+
+    return {
+      id,
+      nombre,
+      temp_interna: toNum(tiRaw),
+      temp_externa: toNum(teRaw),
+      humedad:      toNum(huRaw),
+      co2_cat:      co2Raw,
+      created,                 // ⬅️ fecha de creación de la colmena
+      last_ts: lastTs || null, // última lectura (si existe)
+      dias_est:     (diasEst === null || diasEst === undefined || diasEst === "") ? null : Number(diasEst),
+      cosechada,
+      fecha_cosecha: fechaCosecha
+    };
+  }
+
+  function numOrDash(v, suf=""){
+    if (v===undefined || v===null || !Number.isFinite(Number(v))) return "--";
+    return `${Math.round(Number(v))}${suf}`;
+  }
+
+  // Tarjeta con “Marcar como cosechada”
+  function cardHTML(row, idx=1) {
+    const nombre = row.nombre || `Colmena ${z(idx)}`;
+    const ti     = numOrDash(row.temp_interna, "°C");
+    const te     = numOrDash(row.temp_externa, "°C");
+    const hum    = numOrDash(row.humedad, "%");
+    const cat    = co2CategoryText(row.co2_cat);
+
+    // ✅ Prioriza la ÚLTIMA LECTURA; si no hay, usa created_at
+    const baseTs = row.last_ts || row.created || new Date();
+    const ts     = baseTs instanceof Date ? baseTs : new Date(baseTs);
+
+    const dias   = (row.dias_est ?? null) !== null ? `${row.dias_est} días` : "—";
+
+    const badge = row.cosechada
+      ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-green-100 text-green-800 text-xs font-semibold">
+           <span class="material-symbols-outlined text-sm">task_alt</span> Cosechada
+         </span>`
+      : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-100 text-amber-800 text-xs font-semibold">
+           <span class="material-symbols-outlined text-sm">hourglass_top</span> Pendiente
+         </span>`;
+
+    const btnCosechar = !row.cosechada && row.id
+      ? `<button class="rounded-md bg-green-600 text-white text-sm px-3 py-1 hover:bg-green-700"
+                 onclick="marcarCosechada(${row.id})">
+           Marcar como cosechada
+         </button>`
+      : "";
+
+    const fechaCo = row.fecha_cosecha ? ` • Cosechada: ${fmtFecha(row.fecha_cosecha)}` : "";
+
+    return `
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[var(--primary-color)]">hive</span>
+          <h3 class="text-lg font-bold text-gray-800">${nombre}</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          ${badge}
+          ${btnCosechar}
+        </div>
+      </div>
+
+      <div class="mb-3 text-sm text-gray-600">
+        <span class="font-semibold">Días estimados:</span> ${dias}${fechaCo}
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-[var(--primary-color)]">device_thermostat</span>
+          <div>
+            <p class="text-gray-500 text-sm">Temp. interna</p>
+            <p class="text-gray-800 text-xl font-bold">${ti}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-[var(--primary-color)]">sunny</span>
+          <div>
+            <p class="text-gray-500 text-sm">Temp. externa</p>
+            <p class="text-gray-800 text-xl font-bold">${te}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-[var(--primary-color)]">water_drop</span>
+          <div>
+            <p class="text-gray-500 text-sm">Humedad</p>
+            <p class="text-gray-800 text-xl font-bold">${hum}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-3xl text-[var(--primary-color)]">co2</span>
+          <div>
+            <p class="text-gray-500 text-sm">CO₂ (nivel)</p>
+            <p class="text-gray-800 text-xl font-bold">${cat}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 col-span-2">
+          <span class="material-symbols-outlined text-2xl text-gray-500">schedule</span>
+          <p class="text-gray-800 text-base font-medium">${fmtFecha(ts)}</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function pickRows(json){
+    if (!json) return [];
+    if (Array.isArray(json)) return json;
+    if (Array.isArray(json.rows)) return json.rows;
+    if (Array.isArray(json.data)) return json.data;
+    if (Array.isArray(json.colmenas)) return json.colmenas;
+    return [];
+  }
+
+  async function fetchColmenasMine(userId) {
+    const urls = [
+      `${API}/backend/listar_colmenas.php?mine=1&_=${Date.now()}`,
+      `${API}/backend/listar_colmenas.php?apicultor_id=${encodeURIComponent(userId)}&_=${Date.now()}`
+    ];
+
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { credentials: "include", cache: "no-store" });
+        const j = await r.json().catch(()=>null);
+        const rows = pickRows(j);
+        if (rows && rows.length) return rows;
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  async function ensureUser(){
+    try { if (window.ApiAuth?.getUser) { const u = ApiAuth.getUser(); if (u && (u.id || u.user_id)) return u; } } catch {}
+    try {
+      const r = await fetch(`${API}/backend/session_check.php`, { credentials:"include" });
+      const j = await r.json();
+      return j.user || null;
+    } catch { return null; }
+  }
+
+  async function render() {
+    const user = await ensureUser();
+    const grid = document.getElementById("grid-colmenas");
+    const empty = document.getElementById("empty-state");
+    grid.innerHTML = '<div class="col-span-full text-center text-gray-500">Cargando…</div>';
+
+    if (!user || !user.id) {
+      grid.innerHTML = '<div class="col-span-full text-center text-red-600">No autenticado.</div>';
+      return;
+    }
+
+    const rol = (user.rol || user.role || "").toLowerCase();
+    if (rol && rol !== "apicultor") {
+      location.replace("coop.html");
+      return;
+    }
+
+    const rows = await fetchColmenasMine(user.id);
+    if (!rows.length) {
+      grid.innerHTML = "";
+      empty.classList.remove("hidden");
+      return;
+    }
+
+    empty.classList.add("hidden");
+
+    const norm = rows.map((r,i)=> normalizeRow(r,i+1));
+    norm.sort((a,b)=> (b.last_ts?.getTime?.()||0) - (a.last_ts?.getTime?.()||0));
+    grid.innerHTML = norm.map((r,i)=>cardHTML(r,i+1)).join("");
+  }
+
+  // ===== Crear colmena (con días estimados) =====
+  const panel = document.getElementById("panel-nueva");
+  const form  = document.getElementById("form-nueva");
+  const msg   = document.getElementById("nc-msg");
+  const nombreInput = document.getElementById("nc-nombre");
+  const ubicInput   = document.getElementById("nc-ubic");
+  const diasInput   = document.getElementById("nc-dias");
+
+  function togglePanel(show){
+    panel.classList.toggle("hidden", !show);
+    if (show) { form?.reset(); nombreInput?.focus(); }
+    msg.classList.add("hidden"); msg.textContent = "";
+  }
+
+  document.getElementById("btnNueva")?.addEventListener("click", () => togglePanel(true));
+  document.getElementById("btnNueva2")?.addEventListener("click", () => togglePanel(true));
+  document.getElementById("btnCancelar")?.addEventListener("click", () => togglePanel(false));
+
+  form?.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    msg.classList.remove("hidden"); msg.classList.remove("text-red-600"); msg.classList.add("text-gray-600");
+    msg.textContent = "Guardando…";
+
+    const nombre = (nombreInput.value||"").trim();
+    const ubic = (ubicInput.value||"").trim();
+    const diasVal = (diasInput?.value||"").trim();
+    const dias = diasVal ? Math.max(1, parseInt(diasVal,10)) : "";
+
+    if (!nombre) { msg.textContent = "El nombre es obligatorio."; msg.classList.add("text-red-600"); return; }
+
+    const codigo = ("H" + Date.now()).slice(-10);
+
+    const fd = new URLSearchParams();
+    fd.set("codigo", codigo);
+    fd.set("nombre", nombre);
+    if (ubic) fd.set("ubicacion", ubic);
+    if (dias !== "") fd.set("dias_estimados_cosecha", String(dias));
+
+    const btn = document.getElementById("btnGuardar");
+    const old = btn.textContent; btn.disabled = true; btn.textContent = "Guardando…";
+
+    try {
+      const r = await fetch(`${API}/backend/crear_colmena.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        credentials: "include",
+        body: fd.toString()
+      });
+      const j = await r.json().catch(()=>null);
+
+      if (!r.ok || !j?.ok) {
+        msg.textContent = (j && (j.error||j.message)) || "No se pudo crear la colmena.";
+        msg.classList.add("text-red-600");
+        return;
+      }
+
+      msg.textContent = "Colmena creada correctamente.";
+      form.reset();
+      togglePanel(false);
+      await render();
+    } catch {
+      msg.textContent = "Error de red.";
+      msg.classList.add("text-red-600");
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  });
+
+  // ===== Acción: marcar como cosechada =====
+  async function marcarCosechada(id){
+    if (!id) return;
+    if (!confirm("¿Confirmar cosecha de esta colmena?")) return;
+    try{
+      const r = await fetch(`${API}/backend/cosechar_colmena.php`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        credentials: "include",
+        body: JSON.stringify({ id })
+      });
+      const j = await r.json().catch(()=>null);
+      if (!r.ok || !j?.ok) {
+        alert(j?.error || "No se pudo marcar como cosechada");
+        return;
+      }
+      await render();
+    } catch {
+      alert("Error de red al intentar cosechar.");
+    }
+  }
+  window.marcarCosechada = marcarCosechada;
+
+  // Init
+  document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

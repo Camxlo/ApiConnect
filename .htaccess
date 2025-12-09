@@ -1,0 +1,19 @@
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html?|json)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
+FileETag None
+
+# --- Rewrites
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Enruta solo esta URL “legacy” a backend/session_check.php
+  RewriteRule ^session_check\.php$ backend/session_check.php [L]
+
+  # (Opcional) si también tienes logout en raíz:
+  # RewriteRule ^logout\.php$ backend/logout.php [L]
+</IfModule>

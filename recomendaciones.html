@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Rutas relativas dentro de /apimonitor -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Recomendaciones</title>
+
+  <!-- Fuentes e iconos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans:wght@400;500;700;900"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style type="text/tailwindcss">
+    :root {
+      --primary-color: #f2b90d;
+    }
+    body{ font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{
+      font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-8">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+             alt="Logo Abeja Api Connect"
+             class="w-12 h-12 rounded-full object-cover shadow-md"/>
+        <h1 class="text-gray-800 text-lg font-bold">Api Connect</h1>
+      </div>
+
+      <nav id="app-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="estado.html">
+          <span class="material-symbols-outlined">monitoring</span>
+          <span>Estado</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="reportes.html">
+          <span class="material-symbols-outlined">assessment</span>
+          <span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="lotes.html">
+          <span class="material-symbols-outlined">inventory_2</span>
+          <span>Registro de Lote</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="umbrales.html">
+          <span class="material-symbols-outlined">tune</span>
+          <span>Umbrales</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html">
+          <span class="material-symbols-outlined">bug_report</span>
+          <span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="recomendaciones.html">
+          <span class="material-symbols-outlined">recommend</span>
+          <span>Recomendaciones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="comentarios.html">
+          <span class="material-symbols-outlined">chat</span>
+          <span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <!-- Header -->
+      <header class="mb-6 flex justify-between items-center">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-700">Recomendaciones</h2>
+          <p class="text-sm text-gray-500">Basadas en días estimados de cosecha y fecha de creación de cada colmena.</p>
+        </div>
+
+        <!-- Menú de usuario -->
+        <div class="relative">
+          <button id="userMenuBtn" class="h-10 w-10 flex items-center justify-center rounded-full bg-gray-100"
+                  aria-label="Perfil" aria-haspopup="menu" aria-expanded="false">
+            <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="userMenu"
+              class="absolute right-0 mt-2 w-64 rounded-lg border border-gray-200 bg-white shadow-lg hidden"
+              role="menu" aria-labelledby="userMenuBtn">
+            <div class="px-4 py-3">
+              <p class="text-xs text-gray-500">Conectado como</p>
+              <p id="umName" class="text-sm font-semibold text-gray-900">—</p>
+            </div>
+            <div class="border-t border-gray-200"></div>
+            <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                    role="menuitem">
+              <span class="material-symbols-outlined text-gray-600">logout</span>
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Controles -->
+      <section class="mb-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+        <div class="flex items-center gap-2">
+          <input id="q" type="text" placeholder="Buscar colmena…" class="form-input rounded-md border-gray-300">
+          <button id="btnRefrescar" class="px-3 py-2 rounded-md bg-[var(--primary-color)] font-semibold hover:brightness-110">
+            Actualizar
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-2 py-1 rounded-full bg-green-100 text-green-800 text-sm font-semibold">
+            Cosechar: <b id="countOk">0</b>
+          </span>
+          <span class="px-2 py-1 rounded-full bg-orange-100 text-orange-800 text-sm font-semibold">
+            Esperar: <b id="countWait">0</b>
+          </span>
+        </div>
+      </section>
+
+      <!-- Listas -->
+      <section class="mb-10">
+        <h3 class="text-xl font-semibold mb-3">Listas para cosecha</h3>
+        <div id="listOk" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section>
+        <h3 class="text-xl font-semibold mb-3">Aún en espera</h3>
+        <div id="listWait" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Script -->
+  <script>
+    // ====== NAV/Perfil (igual estilo que en estado.html) ======
+    (async function setupUserMenu(){
+      const API_ROOT = window.API_BASE || "/apimonitor";
+      const btn   = document.getElementById("userMenuBtn");
+      const menu  = document.getElementById("userMenu");
+      const name  = document.getElementById("umName");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      async function getUser(){
+        try { if (window.ApiAuth?.getUser) { const u = ApiAuth.getUser(); if (u) return u; } } catch {}
+        try {
+          const r = await fetch(`${API_ROOT}/backend/session_check.php`, { credentials:"include", cache:"no-store" });
+          const j = await r.json().catch(()=>null);
+          return (r.ok && j?.ok) ? j.user : null;
+        } catch { return null; }
+      }
+
+      const u = await getUser();
+      if (u) name.textContent = u.nombre || u.name || u.email || `Usuario ${u.id||''}`;
+
+      btn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.classList.contains("hidden")) {
+          const clickInside = btn.contains(e.target) || menu.contains(e.target);
+          if (!clickInside) { menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false"); }
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !menu.classList.contains("hidden")) {
+          menu.classList.add("hidden"); btn.setAttribute("aria-expanded","false");
+        }
+      });
+      logoutBtn?.addEventListener("click", () => {
+        if (window.ApiAuth?.logout) ApiAuth.logout();
+        else location.href = `${API_ROOT}/login.html`;
+      });
+
+      // Resalta la opción actual
+      const here = (location.pathname.split('/').pop() || '').toLowerCase();
+      document.querySelectorAll('#app-nav a[href]').forEach(a=>{
+        const file = a.getAttribute('href').split('?')[0].toLowerCase();
+        if (file === here) {
+          a.classList.remove('text-gray-600','hover:bg-gray-100','font-medium');
+          a.classList.add('bg-[var(--primary-color)]','text-gray-900','font-semibold');
+        }
+      });
+    })();
+
+    // ====== Datos y lógica de recomendaciones ======
+    const API = window.API_BASE || "/apimonitor";
+    const $ = s => document.querySelector(s);
+    const listOk   = $('#listOk');
+    const listWait = $('#listWait');
+    const countOk  = $('#countOk');
+    const countWait= $('#countWait');
+    const q        = $('#q');
+
+    const z = n => String(n).padStart(2,'0');
+
+    function parseSQLDate(val){
+      if (!val) return null;
+      if (val instanceof Date) return val;
+      if (typeof val === "number") return new Date(val);
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return new Date(s.replace(" ", "T"));
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function fmtFecha(d) {
+      return `${z(d.getDate())}-${z(d.getMonth()+1)}-${String(d.getFullYear()).slice(-2)} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+    }
+
+    async function getUser(){
+      try { if (window.ApiAuth?.getUser) { const u = ApiAuth.getUser(); if (u) return u; } } catch {}
+      try {
+        const r = await fetch(`${API}/backend/session_check.php`, { credentials:"include" });
+        const j = await r.json();
+        return j.user || null;
+      } catch { return null; }
+    }
+
+    function pickRows(json){
+      if (!json) return [];
+      if (Array.isArray(json.rows)) return json.rows;
+      if (Array.isArray(json.colmenas)) return json.colmenas;
+      if (Array.isArray(json.data)) return json.data;
+      return [];
+    }
+
+    async function fetchColmenas(uid){
+      const urls = [
+        `${API}/backend/listar_colmenas.php?mine=1&_=${Date.now()}`,
+        `${API}/backend/listar_colmenas.php?apicultor_id=${encodeURIComponent(uid)}&_=${Date.now()}`
+      ];
+      for (const u of urls){
+        try {
+          const r = await fetch(u, { credentials:"include", cache:"no-store" });
+          const j = await r.json().catch(()=>null);
+          const rows = pickRows(j);
+          if (r.ok && rows.length) return rows;
+        } catch {}
+      }
+      return [];
+    }
+
+    // Calcula recomendación con base en created_at y dias_estimados_cosecha
+    function calcularRecomendacion(item){
+      const diasEstim = (item.dias_estimados_cosecha == null) ? null : Number(item.dias_estimados_cosecha);
+      const fechaCre = parseSQLDate(item.created_at) || new Date();
+      const hoy = new Date();
+      const msPorDia = 24*60*60*1000;
+      const diasPasados = Math.max(0, Math.floor((hoy - fechaCre)/msPorDia));
+      if (diasEstim == null) return { decision:"esperar", diasPasados, restantes:null };
+      const decision = diasPasados >= diasEstim ? "cosechar" : "esperar";
+      const restantes = Math.max(0, diasEstim - diasPasados);
+      return { decision, diasPasados, restantes, fechaCre, diasEstim };
+    }
+
+    function card(h, calc){
+      const ok = calc.decision === 'cosechar';
+      const toneBox = ok ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700';
+      const icon = ok ? 'task_alt' : 'hourglass_top';
+      const nombre = h.nombre || h.codigo || `Colmena ${h.id||''}`;
+      const fechaTxt = calc.fechaCre ? fmtFecha(calc.fechaCre) : '--';
+      const estDias = (calc.diasEstim == null) ? "—" : `${calc.diasEstim} días`;
+
+      const btn = (!Number(h.cosechada||0) && h.id)
+        ? `<button class="px-3 py-1 rounded-md bg-green-600 text-white text-sm hover:bg-green-700"
+                  onclick="marcarCosechada(${h.id})">Marcar como cosechada</button>`
+        : '';
+
+      return `
+        <div class="p-4 bg-white rounded-lg border shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full flex items-center justify-center ${toneBox}">
+                <span class="material-symbols-outlined">${icon}</span>
+              </div>
+              <div>
+                <p class="font-semibold text-gray-900">${nombre}</p>
+                <p class="text-sm ${ok?'text-green-700':'text-orange-700'}">${ok?'Listo para cosechar':'Esperar'}</p>
+              </div>
+            </div>
+            ${btn}
+          </div>
+          <div class="mt-3 text-sm text-gray-600">
+            <p>Creada: <span class="text-gray-800 font-medium">${fechaTxt}</span></p>
+            <p>Estimado de cosecha: <span class="text-gray-800 font-medium">${estDias}</span></p>
+            <p>Transcurridos: <span class="text-gray-800 font-medium">${calc.diasPasados} días</span>${
+              (calc.restantes==null)?'':` • Restantes: <span class="text-gray-800 font-medium">${calc.restantes} días</span>`
+            }</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function render(){
+      const term = (q.value||'').toLowerCase();
+      const user = await getUser();
+      if (!user) {
+        listOk.innerHTML = "<p class='text-sm text-red-600'>No autenticado.</p>";
+        listWait.innerHTML = "";
+        countOk.textContent = "0";
+        countWait.textContent = "0";
+        return;
+      }
+
+      const rows = await fetchColmenas(user.id);
+      // Excluye colmenas ya cosechadas
+      const candidatas = rows.filter(h => Number(h.cosechada||0) !== 1);
+
+      const okCards = [];
+      const waitCards = [];
+
+      candidatas
+        .filter(h=>{
+          const name = (h.nombre || h.codigo || "").toLowerCase();
+          return !term || name.includes(term);
+        })
+        .forEach(h=>{
+          const calc = calcularRecomendacion(h);
+          (calc.decision==='cosechar' ? okCards : waitCards).push(card(h,calc));
+        });
+
+      listOk.innerHTML   = okCards.join('')   || `<p class="text-sm text-gray-500">Sin colmenas listas para cosecha.</p>`;
+      listWait.innerHTML = waitCards.join('') || `<p class="text-sm text-gray-500">Sin colmenas en espera.</p>`;
+      countOk.textContent = okCards.length;
+      countWait.textContent = waitCards.length;
+    }
+
+    async function marcarCosechada(id){
+      try{
+        const r = await fetch(`${API}/backend/cosechar_colmena.php`, {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          credentials:"include",
+          body: JSON.stringify({ id })
+        });
+        const j = await r.json().catch(()=>null);
+        if (!r.ok || !j?.ok) { alert(j?.error || "No se pudo marcar como cosechada"); return; }
+        await render();
+      } catch { alert("Error de red."); }
+    }
+    window.marcarCosechada = marcarCosechada;
+
+    // Eventos
+    q.addEventListener('input', render);
+    document.getElementById('btnRefrescar')?.addEventListener('click', render);
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

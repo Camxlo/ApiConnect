@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Umbrales</title>
+
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="auth_guard.js"></script>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root { --primary-color:#f2b90d; --bg:#fcfbf8; --ink:#1c180d; --muted:#6b7280; --border:#e8e2ce; }
+    body{ font-family:"Work Sans","Noto Sans",sans-serif; background:var(--bg); color:var(--ink); }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  </style>
+</head>
+<body class="bg-[var(--bg)]">
+  <div class="relative flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-[var(--border)] p-6 flex flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg" alt="Logo Api Connect" class="w-12 h-12 rounded-full object-cover shadow-md" />
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav id="app-nav" class="flex flex-col gap-2">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="estado.html">
+          <span class="material-symbols-outlined">monitoring</span><span>Estado</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="reportes.html">
+          <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="lotes.html">
+          <span class="material-symbols-outlined">inventory_2</span><span>Registro de lote</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="umbrales.html">
+          <span class="material-symbols-outlined">tune</span><span>Umbrales</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html">
+          <span class="material-symbols-outlined">bug_report</span>
+          <span>Enfermedades</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="recomendaciones.html">
+          <span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="comentarios.html">
+          <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 px-10 py-8 lg:px-20 xl:px-40">
+      <div class="ml-8 flex justify-end items-center gap-3">
+       <!-- Acciones a la derecha -->
+        <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+          <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+        </button>
+
+        <!-- Dropdown -->
+        <div id="userMenu"
+            class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-xs text-gray-500">Conectado como</p>
+            <p id="user-name" class="font-semibold">—</p>
+          </div>
+          <button onclick="ApiAuth && ApiAuth.logout()"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-50">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+      <div class="mx-auto max-w-4xl">
+        <div class="mb-3">
+          <h2 class="text-4xl font-bold tracking-tight">Umbrales</h2>
+
+          <!-- Mensaje: aplica a todas -->
+          <p class="mt-2 text-gray-600">
+            Los umbrales que guardes se aplicarán a <strong>todas tus colmenas</strong>.
+            Edita los rangos mínimo y máximo para <strong>temperatura externa</strong>,
+            <strong>temperatura interna</strong> y <strong>humedad</strong>.
+          </p>
+          <p id="colmena-label" class="mt-2 text-sm text-gray-500"></p>
+        </div>
+
+        <div class="space-y-12">
+          <!-- Temperatura EXTERNA -->
+          <section class="rounded-lg border border-[var(--border)] bg-white shadow-sm">
+            <div class="p-6 flex items-center justify-between">
+              <div>
+                <h3 class="text-xl font-bold">Temperatura externa (°C)</h3>
+                <p class="mt-1 text-sm text-gray-600">Rango recomendado del ambiente alrededor de la colmena.</p>
+              </div>
+              <span class="material-symbols-outlined text-gray-400">sunny</span>
+            </div>
+            <div class="border-t border-[var(--border)] bg-[var(--bg)] p-6">
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral mínimo</span>
+                  <input id="tempExt-min" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="10" />
+                </label>
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral máximo</span>
+                  <input id="tempExt-max" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="35" />
+                </label>
+              </div>
+              <div class="relative mt-6">
+                <div class="relative h-2 rounded-full bg-[var(--border)]">
+                  <div id="tempExt-bar" class="absolute h-2 rounded-full bg-[var(--primary-color)]" style="left:20%;right:30%;"></div>
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-gray-500"><span>0°C</span><span>50°C</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Temperatura INTERNA -->
+          <section class="rounded-lg border border-[var(--border)] bg-white shadow-sm">
+            <div class="p-6 flex items-center justify-between">
+              <div>
+                <h3 class="text-xl font-bold">Temperatura interna (°C)</h3>
+                <p class="mt-1 text-sm text-gray-600">Rango ideal dentro de la colmena.</p>
+              </div>
+              <span class="material-symbols-outlined text-gray-400">device_thermostat</span>
+            </div>
+            <div class="border-t border-[var(--border)] bg-[var(--bg)] p-6">
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral mínimo</span>
+                  <input id="tempInt-min" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="32" />
+                </label>
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral máximo</span>
+                  <input id="tempInt-max" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="36" />
+                </label>
+              </div>
+              <div class="relative mt-6">
+                <div class="relative h-2 rounded-full bg-[var(--border)]">
+                  <div id="tempInt-bar" class="absolute h-2 rounded-full bg-[var(--primary-color)]" style="left:64%;right:28%;"></div>
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-gray-500"><span>0°C</span><span>50°C</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HUMEDAD -->
+          <section class="rounded-lg border border-[var(--border)] bg-white shadow-sm">
+            <div class="p-6 flex items-center justify-between">
+              <div>
+                <h3 class="text-xl font-bold">Humedad (%)</h3>
+                <p class="mt-1 text-sm text-gray-600">Configura los niveles de humedad aceptables.</p>
+              </div>
+            <span class="material-symbols-outlined text-gray-400">humidity_percentage</span>
+            </div>
+            <div class="border-t border-[var(--border)] bg-[var(--bg)] p-6">
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral mínimo</span>
+                  <input id="hum-min" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="40" />
+                </label>
+                <label class="block">
+                  <span class="block text-sm font-medium">Umbral máximo</span>
+                  <input id="hum-max" type="number" class="form-input mt-1 w-full rounded-md border-[var(--border)]" value="70" />
+                </label>
+              </div>
+              <div class="relative mt-6">
+                <div class="relative h-2 rounded-full bg-[var(--border)]">
+                  <div id="hum-bar" class="absolute h-2 rounded-full bg-[var(--primary-color)]" style="left:40%;right:30%;"></div>
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-gray-500"><span>0%</span><span>100%</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Acciones -->
+        <div class="mt-12 flex justify-end gap-4">
+          <button id="btn-cancel" class="h-10 px-4 rounded-lg bg-gray-200 font-bold hover:bg-gray-300">Cancelar</button>
+          <button id="btn-save" class="h-10 px-4 rounded-lg bg-[var(--primary-color)] font-bold hover:brightness-110">Guardar cambios</button>
+        </div>
+
+        <!-- Toasts -->
+        <div id="toast" class="mt-6 hidden rounded-md bg-green-50 p-4">
+          <div class="flex"><span class="material-symbols-outlined text-green-500 mr-2">check_circle</span><p class="text-green-800 text-sm">¡Configuración guardada!</p></div>
+        </div>
+        <div id="toast-err" class="mt-4 hidden rounded-md bg-red-50 p-4">
+          <div class="flex"><span class="material-symbols-outlined text-red-500 mr-2">error</span><p id="err-msg" class="text-red-800 text-sm">Revisa los valores.</p></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // activar item del menú
+    (function () {
+      const here = (location.pathname.split('/').pop() || '').toLowerCase();
+      document.querySelectorAll('#app-nav a[href]').forEach(a=>{
+        const file = a.getAttribute('href').split('?')[0].toLowerCase();
+        if (file === here || (here === '' && file === 'umbrales.html')) {
+          a.classList.remove('text-gray-700','hover:bg-gray-100','font-medium');
+          a.classList.add('bg-[var(--primary-color)]','text-gray-900','font-semibold');
+        }
+      });
+    })();
+
+    const API = window.API_BASE || "/apimonitor";
+    const $ID = id => document.getElementById(id);
+
+    const LIMITS = { tempExt:{min:0,max:50}, tempInt:{min:0,max:50}, hum:{min:0,max:100} };
+    const I = {
+      tempExtMin: $ID('tempExt-min'), tempExtMax: $ID('tempExt-max'),
+      tempIntMin: $ID('tempInt-min'), tempIntMax: $ID('tempInt-max'),
+      humMin: $ID('hum-min'), humMax: $ID('hum-max')
+    };
+    const B = { tempExt: $ID('tempExt-bar'), tempInt: $ID('tempInt-bar'), hum: $ID('hum-bar') };
+    const btnSave=$ID('btn-save'), btnCancel=$ID('btn-cancel');
+    const toastOk=$ID('toast'), toastErr=$ID('toast-err'), errMsg=$ID('err-msg'), labelCol=$ID('colmena-label');
+
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const pct=(v,a,b)=>((v-a)/(b-a))*100;
+
+    function cfgFromUI(){ return {
+      temp_ext_min:+I.tempExtMin.value, temp_ext_max:+I.tempExtMax.value,
+      temp_int_min:+I.tempIntMin.value, temp_int_max:+I.tempIntMax.value,
+      hum_min:+I.humMin.value, hum_max:+I.humMax.value
+    };}
+
+    function setUI(c){ if(!c) return;
+      if(c.temp_ext_min!=null) I.tempExtMin.value=c.temp_ext_min;
+      if(c.temp_ext_max!=null) I.tempExtMax.value=c.temp_ext_max;
+      if(c.temp_int_min!=null) I.tempIntMin.value=c.temp_int_min;
+      if(c.temp_int_max!=null) I.tempIntMax.value=c.temp_int_max;
+      if(c.hum_min!=null) I.humMin.value=c.hum_min;
+      if(c.hum_max!=null) I.humMax.value=c.hum_max;
+      updateBars();
+    }
+
+    function updateBars(){
+      const c=cfgFromUI();
+      const lTe=clamp(pct(c.temp_ext_min,LIMITS.tempExt.min,LIMITS.tempExt.max),0,100);
+      const rTe=100-clamp(pct(c.temp_ext_max,LIMITS.tempExt.min,LIMITS.tempExt.max),0,100);
+      B.tempExt.style.left=lTe+'%'; B.tempExt.style.right=rTe+'%';
+      const lTi=clamp(pct(c.temp_int_min,LIMITS.tempInt.min,LIMITS.tempInt.max),0,100);
+      const rTi=100-clamp(pct(c.temp_int_max,LIMITS.tempInt.min,LIMITS.tempInt.max),0,100);
+      B.tempInt.style.left=lTi+'%'; B.tempInt.style.right=rTi+'%';
+      const lH=clamp(pct(c.hum_min,LIMITS.hum.min,LIMITS.hum.max),0,100);
+      const rH=100-clamp(pct(c.hum_max,LIMITS.hum.min,LIMITS.hum.max),0,100);
+      B.hum.style.left=lH+'%'; B.hum.style.right=rH+'%';
+    }
+    ['input','change'].forEach(e=>Object.values(I).forEach(el=>el.addEventListener(e,updateBars)));
+    const ok=()=>{toastErr.classList.add('hidden');toastOk.classList.remove('hidden');setTimeout(()=>toastOk.classList.add('hidden'),2000);};
+    const err=m=>{errMsg.textContent=m||'Error';toastOk.classList.add('hidden');toastErr.classList.remove('hidden');setTimeout(()=>toastErr.classList.add('hidden'),4500);};
+
+    function pickRows(j){ if(Array.isArray(j)) return j; return j?.rows||j?.data||j?.umbrales||[]; }
+    async function ensureUser(){
+      try { const u = window.ApiAuth?.getUser?.(); if(u?.id) return u; } catch{}
+      const r = await fetch(`${API}/backend/session_check.php`, {credentials:'include',cache:'no-store'});
+      const j = await r.json().catch(()=>({})); return j.user||null;
+    }
+    async function fetchColmenasMine(userId){
+      const urls=[`${API}/backend/mostrar_colmenas_recientes.php?apicultor_id=${userId}`,
+                  `${API}/backend/mostrar_colmenas.php?apicultor_id=${userId}`,
+                  `${API}/backend/listar_colmenas.php?mine=1`];
+      for(const u of urls){
+        try{const r=await fetch(u,{credentials:'include',cache:'no-store'});
+            const j=await r.json().catch(()=>null); const rows=pickRows(j);
+            if(r.ok && rows.length) return rows;}catch{}
+      } return [];
+    }
+
+    async function loadUmbrales(colmenaId){
+      try{
+        const r = await fetch(`${API}/backend/umbrales_get.php?colmena_id=${colmenaId}`,{credentials:'include',cache:'no-store'});
+        const raw = await r.text(); let j=null; try{ j=JSON.parse(raw);}catch{}
+        if(!r.ok){ err('No se pudo cargar umbrales.'); return; }
+        const row=(pickRows(j)||[])[0];
+        if(row) setUI(row); else updateBars();
+      }catch{ updateBars(); }
+    }
+
+    async function saveUmbrales(colmenaId){
+      const c=cfgFromUI();
+      if(c.temp_ext_min>=c.temp_ext_max) return err('Temperatura externa: mínimo < máximo.');
+      if(c.temp_int_min>=c.temp_int_max) return err('Temperatura interna: mínimo < máximo.');
+      if(c.hum_min>=c.hum_max) return err('Humedad: mínimo < máximo.');
+
+      const fd = new URLSearchParams({colmena_id:String(colmenaId),
+        temp_ext_min:String(c.temp_ext_min), temp_ext_max:String(c.temp_ext_max),
+        temp_int_min:String(c.temp_int_min), temp_int_max:String(c.temp_int_max),
+        hum_min:String(c.hum_min), hum_max:String(c.hum_max)});
+
+      const txt=btnSave.textContent; btnSave.disabled=true; btnSave.textContent='Guardando…';
+      try{
+        const r = await fetch(`${API}/backend/umbrales_save.php`,{
+          method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          credentials:'include', body:fd.toString(), cache:'no-store'
+        });
+        const raw=await r.text(); let j=null; try{ j=JSON.parse(raw);}catch{}
+        if(!r.ok || !j?.ok){ const msg=(j&&(j.error||j.detail))?`${j.error} ${j.detail||''}`.trim():(raw||'Error'); return err(`No se pudo guardar: ${msg}`);}
+        ok(); await loadUmbrales(colmenaId);
+      }catch(e){ err('Error de red.'); }
+      finally{ btnSave.disabled=false; btnSave.textContent=txt; }
+    }
+
+    // flujo
+    let COLMENA_ID=null;
+    document.addEventListener('DOMContentLoaded', async()=>{
+      const user = await ensureUser();
+      if(!user?.id){ err('No autenticado.'); return; }
+
+      const colmenas = await fetchColmenasMine(user.id);
+      if(!colmenas.length){ err('No tienes colmenas.'); return; }
+
+      COLMENA_ID = colmenas[0].id || colmenas[0].colmena_id || colmenas[0].ID;
+      const count = colmenas.length;
+      const nombre = colmenas[0].nombre || colmenas[0].codigo || `Colmena ${COLMENA_ID}`;
+      // Mensaje informativo: muestra una de referencia y la cantidad total
+      $ID('colmena-label').textContent = `Se aplicará a todas tus colmenas (${count}). Referencia: ${nombre}.`;
+
+      await loadUmbrales(COLMENA_ID);
+
+      $ID('btn-save').addEventListener('click', ()=>{ if(COLMENA_ID) saveUmbrales(COLMENA_ID); });
+      $ID('btn-cancel').addEventListener('click', ()=>{ if(COLMENA_ID) loadUmbrales(COLMENA_ID); });
+    });
+      (function(){
+    const btn = document.getElementById('btnUserMenu');
+    const menu = document.getElementById('userMenu');
+    if (!btn || !menu) return;
+
+    // Pinta el nombre si ya lo tienes en localStorage vía auth_guard
+    try {
+      const u = window.ApiAuth?.getUser?.();
+      if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+    } catch {}
+
+    btn.addEventListener('click', () => {
+      const open = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    // Cierra al hacer click fuera
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Guard de sesión -->
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="/apimonitor/auth_guard.js"></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Api Connect — Registro de lote</title>
+
+  <!-- Fuentes e iconos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d; --bg:#fcfbf8; --surface:#ffffff; --ink:#1c180d; --muted:#6b6b5e; --border:#e8e2ce; --accent:#f4f0e7;
+    }
+    body{ background:var(--bg); color:var(--ink); font-family:"Work Sans","Noto Sans",sans-serif; }
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex w-72 shrink-0 bg-[var(--surface)] border-r border-[var(--border)] p-6 flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <img class="w-12 h-12 rounded-full object-cover shadow-md" alt="Logo Api Connect"
+             src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"/>
+        <h1 class="text-xl font-bold">Api Connect</h1>
+      </div>
+      <nav class="flex flex-col gap-2" id="app-nav">
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/estado.html"><span class="material-symbols-outlined">monitoring</span><span>Estado</span></a>
+        <a id="nav-reportes" class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/reportes.html"><span class="material-symbols-outlined">assessment</span><span>Reportes</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[var(--primary-color)] text-gray-900 font-semibold" href="/apimonitor/lotes.html"><span class="material-symbols-outlined">inventory_2</span><span>Registro de lote</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/umbrales.html"><span class="material-symbols-outlined">tune</span><span>Umbrales</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedades.html"><span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/recomendaciones.html"><span class="material-symbols-outlined">recommend</span><span>Recomendaciones</span></a>
+        <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="/apimonitor/comentarios.html"><span class="material-symbols-outlined">chat</span><span>Comentarios</span></a>
+      </nav>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6 lg:px-8 py-3">
+        <h2 class="text-3xl sm:text-4xl font-bold">Registro de lote</h2>
+        <!-- Acciones a la derecha -->
+        <div class="ml-auto relative">
+          <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                  aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+            <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="userMenu"
+              class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p class="text-xs text-gray-500">Conectado como</p>
+              <p id="user-name" class="font-semibold">—</p>
+            </div>
+            <button onclick="ApiAuth && ApiAuth.logout()"
+                    class="w-full text-left px-4 py-2 hover:bg-gray-50">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Formulario -->
+          <section class="lg:col-span-1">
+            <div class="bg-[var(--surface)] p-6 rounded-lg shadow-sm border border-[var(--border)]">
+              <h3 class="text-2xl font-bold mb-6">Crear nuevo lote</h3>
+              <form id="frm" class="space-y-5">
+                <div>
+                  <label for="origen" class="block text-sm font-medium mb-1">Origen / Floración</label>
+                  <input id="origen" type="text" placeholder="Eucalipto, Silvestre, Cítricos…" class="form-input w-full rounded-md border-[var(--border)]"/>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label for="fecha" class="block text-sm font-medium mb-1">Fecha de cosecha</label>
+                    <input id="fecha" type="date" placeholder="dd/mm/aaaa" class="form-input w-full rounded-md border-[var(--border)]"/>
+                  </div>
+                  <div>
+                    <label for="peso" class="block text-sm font-medium mb-1">Peso (kg)</label>
+                    <input id="peso" type="number" step="0.1" min="0" placeholder="50" class="form-input w-full rounded-md border-[var(--border)]"/>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Apicultor</label>
+                    <div id="apicultor_text" class="text-sm text-gray-600 py-2 px-3 bg-gray-50 rounded-md border border-[var(--border)]">
+                      Se usará tu usuario de sesión…
+                    </div>
+                  </div>
+                  <div>
+                    <label for="frasco" class="block text-sm font-medium mb-1">Frascos (unid)</label>
+                    <input id="frasco" type="number" step="1" min="0" placeholder="120" class="form-input w-full rounded-md border-[var(--border)]"/>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label for="estado" class="block text-sm font-medium mb-1">Estado</label>
+                    <select id="estado" class="form-select w-full rounded-md border-[var(--border)]">
+                      <option>Activo</option>
+                      <option>Cosechado</option>
+                      <option>Inactivo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="loteext" class="block text-sm font-medium mb-1">Lote externo (opcional)</label>
+                    <input id="loteext" type="text" placeholder="ID del proceso/cliente" class="form-input w-full rounded-md border-[var(--border)]"/>
+                  </div>
+                </div>
+                <div>
+                  <label for="notas" class="block text-sm font-medium mb-1">Notas</label>
+                  <textarea id="notas" rows="3" placeholder="Observaciones del lote" class="form-textarea w-full rounded-md border-[var(--border)]"></textarea>
+                </div>
+                <div class="flex justify-end gap-3">
+                  <button type="reset" class="px-5 py-2 rounded-md bg-gray-100">Cancelar</button>
+                  <button type="submit" class="px-5 py-2 rounded-md bg-[var(--primary-color)]">Crear lote</button>
+                </div>
+              </form>
+              <p id="msg" class="mt-3 text-sm text-emerald-700 hidden">¡Lote creado!</p>
+            </div>
+          </section>
+
+          <!-- Tabla -->
+          <section class="lg:col-span-2">
+            <div class="bg-[var(--surface)] p-6 rounded-lg shadow-sm border border-[var(--border)]">
+              <div class="flex items-center justify-between mb-6 gap-3 flex-wrap">
+                <h3 class="text-2xl font-bold">Lotes existentes</h3>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input id="search" type="text" placeholder="Buscar por origen o ID…" class="form-input rounded-md border-[var(--border)]"/>
+                  <label>Desde <input id="f_desde" type="date" class="form-input border-[var(--border)]" placeholder="aaaa-mm-dd"></label>
+                  <label>Hasta <input id="f_hasta" type="date" class="form-input border-[var(--border)]" placeholder="aaaa-mm-dd"></label>
+                  <button id="btnFiltrar" class="px-3 py-2 rounded-md bg-[var(--primary-color)]">Filtrar</button>
+                  <button id="btnLimpiar" class="px-3 py-2 rounded-md bg-gray-100">Limpiar</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-[var(--border)]" id="tbl">
+                  <thead class="bg-[#faf7ee]">
+                    <tr>
+                      <th class="px-6 py-3 text-left">Lote ID</th>
+                      <th class="px-6 py-3 text-left">Origen</th>
+                      <th class="px-6 py-3 text-left">Fecha</th>
+                      <th class="px-6 py-3 text-left">Peso</th>
+                      <th class="px-6 py-3 text-left">Estado</th>
+                      <th class="px-6 py-3 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal QR -->
+  <div id="qrModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="text-xl font-bold">QR del lote</h4>
+        <button id="qrClose" class="p-1 rounded hover:bg-gray-100"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div id="qrContainer" class="grid place-items-center py-4"></div>
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-end">
+        <a id="btnOpenLink" target="_blank" class="px-4 py-2 rounded-md bg-gray-200">Abrir enlace</a>
+        <a id="btnDownloadQR" download class="px-4 py-2 rounded-md bg-[var(--primary-color)]">Descargar PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE = window.API_BASE || '/apimonitor';
+    const BACK = BASE + '/backend';
+
+    // --- Forzar navegación absoluta en el sidebar (por si algo la intercepta) ---
+    (function forceAbsoluteNav(){
+      document.querySelectorAll('#app-nav a').forEach(a => {
+        a.addEventListener('click', (ev) => {
+          const raw = a.getAttribute('href') || '';
+          const target = raw.startsWith('/') ? (location.origin + raw) : (location.origin + BASE.replace(/\/$/,'') + '/' + raw.replace(/^\//,''));
+          ev.preventDefault();
+          window.location.assign(target);
+        });
+      });
+    })();
+
+    // ---- helpers sesión ----
+    let SESSION_USER = null;   // { id, nombre... }
+    async function ensureSessionUser() {
+      try {
+        const r = await fetch(`${BACK}/session_check.php`, { credentials:'include', cache:'no-store' });
+        const j = await r.json();
+        return j?.user || null;
+      } catch { return null; }
+    }
+    function showUserName(u){
+      const span = document.getElementById('user-name');
+      const name = u?.name || u?.nombre || u?.fullName || u?.email || ('Usuario ' + u?.id);
+      if (span) span.textContent = name || '';
+      const tag = document.getElementById('apicultor_text');
+      if (tag) tag.textContent = name ? `${name}` : 'Se usará tu usuario de sesión…';
+    }
+
+    // ---- DOM ----
+    const frm = document.getElementById('frm');
+    const tbody = document.getElementById('tbody');
+    const search = document.getElementById('search');
+    const qrModal = document.getElementById('qrModal');
+    const qrClose = document.getElementById('qrClose');
+    const qrContainer = document.getElementById('qrContainer');
+    const btnDownloadQR = document.getElementById('btnDownloadQR');
+    const btnOpenLink = document.getElementById('btnOpenLink');
+    const msg = document.getElementById('msg');
+    const f_desde = document.getElementById('f_desde');
+    const f_hasta = document.getElementById('f_hasta');
+    const btnFiltrar = document.getElementById('btnFiltrar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+
+    function renderRowsFromList(list){
+      const term = (search.value || '').trim().toLowerCase();
+      tbody.innerHTML = list
+        .filter(r => !term
+          || (r.codigo||'').toLowerCase().includes(term)
+          || (r.origen||'').toLowerCase().includes(term)
+          || ((r.lote_externo||'').toLowerCase().includes(term)))
+        .map(r => `
+          <tr data-codigo="${r.codigo}">
+            <td class="px-6 py-4">
+              <a class="text-blue-700 hover:underline" href="${BASE}/lote.html?codigo=${encodeURIComponent(r.codigo)}">${r.codigo}</a>
+            </td>
+            <td class="px-6 py-4">${r.origen || ''}</td>
+            <td class="px-6 py-4">${r.fecha || ''}</td>
+            <td class="px-6 py-4">${r.peso ?? ''}</td>
+            <td class="px-6 py-4">${r.estado || ''}</td>
+            <td class="px-6 py-4 text-right">
+              ${r.estado === 'Activo'
+                ? `<button class="text-[var(--primary-color)] btnQR"><span class="material-symbols-outlined">qr_code_2</span>QR</button>`
+                : `<span class="text-gray-400"><span class="material-symbols-outlined">qr_code_2</span>QR</span>`}
+            </td>
+          </tr>`).join('');
+    }
+
+    async function loadAndRenderServerLotes(){
+      try {
+        const params = new URLSearchParams();
+        if (f_desde.value) params.set('desde', f_desde.value);
+        if (f_hasta.value) params.set('hasta', f_hasta.value);
+        if (search.value.trim()) params.set('q', search.value.trim());
+
+        const res = await fetch(`${BACK}/get_lotes.php` + (params.toString() ? `?${params}` : ''), {
+          credentials:'include', cache:'no-store'
+        });
+        if (!res.ok) throw new Error('No se pudo cargar lotes');
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.rows || []);
+        renderRowsFromList(list);
+      } catch (e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="6">Error cargando lotes</td></tr>';
+      }
+    }
+
+    frm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!SESSION_USER?.id){ alert('Sesión inválida. Vuelve a iniciar sesión.'); return; }
+
+      const payload = {
+        origen:  document.getElementById('origen').value.trim(),
+        fecha:   document.getElementById('fecha').value,
+        peso:    parseFloat(document.getElementById('peso').value || 0),
+        frascos: parseInt(document.getElementById('frasco').value || 0, 10),
+        estado:  document.getElementById('estado').value,
+        loteext: document.getElementById('loteext').value.trim(),
+        notas:   document.getElementById('notas').value.trim()
+      };
+
+      const errs = [];
+      if(!payload.origen) errs.push('Origen requerido');
+      if(!payload.fecha)  errs.push('Fecha requerida');
+      if(!(payload.peso >= 0)) errs.push('Peso inválido');
+      if(errs.length){ alert('Revisa el formulario:\n• ' + errs.join('\n• ')); return; }
+
+      try {
+        const resp = await fetch(`${BACK}/create_lote.php`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials:'include',
+          cache:'no-store',
+          body: JSON.stringify(payload)
+        });
+        const j = await resp.json();
+        if (j.ok) {
+          await loadAndRenderServerLotes();
+          frm.reset();
+          showUserName(SESSION_USER);
+          msg.classList.remove('hidden');
+          setTimeout(()=>msg.classList.add('hidden'), 1800);
+        } else {
+          alert(j.error || 'No se pudo crear el lote');
+        }
+      } catch(err){
+        console.error(err);
+        alert('Error de red');
+      }
+    });
+
+    tbody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.btnQR'); if(!btn) return;
+      const tr = e.target.closest('tr'); const codigo = tr?.dataset?.codigo;
+      try {
+        const res = await fetch(`${BACK}/generate_qr.php?codigo=` + encodeURIComponent(codigo), {
+          credentials:'include', cache:'no-store'
+        });
+        const data = await res.json();
+        const pngUrl = data.pngUrl;
+        qrContainer.innerHTML = `<img src="${pngUrl}" style="max-width:220px"/>`;
+        btnOpenLink.href = data.target || `${BASE}/lote.html?codigo=${encodeURIComponent(codigo)}`;
+        btnDownloadQR.href = pngUrl;
+        btnDownloadQR.download = `QR_${codigo}.png`;
+        qrModal.classList.remove('hidden'); qrModal.classList.add('flex');
+      } catch(err){ console.error(err); }
+    });
+
+    qrClose.addEventListener('click', ()=>qrModal.classList.add('hidden'));
+    search.addEventListener('input', loadAndRenderServerLotes);
+    btnFiltrar.addEventListener('click', loadAndRenderServerLotes);
+    btnLimpiar.addEventListener('click', ()=>{ f_desde.value=''; f_hasta.value=''; search.value=''; loadAndRenderServerLotes(); });
+
+    // Boot
+    (async function boot(){
+      SESSION_USER = await ensureSessionUser();
+      if (!SESSION_USER?.id){
+        alert('No autenticado');
+        return location.replace(`${BASE}/login.html`);
+      }
+      showUserName(SESSION_USER);
+      await loadAndRenderServerLotes();
+    })();
+    (function(){
+      const btn = document.getElementById('btnUserMenu');
+      const menu = document.getElementById('userMenu');
+      if (!btn || !menu) return;
+
+      // Pinta el nombre si ya lo tienes en localStorage vía auth_guard
+      try {
+        const u = window.ApiAuth?.getUser?.();
+        if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+      } catch {}
+
+      btn.addEventListener('click', () => {
+        const open = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', open);
+        btn.setAttribute('aria-expanded', String(!open));
+      });
+
+      // Cierra al hacer click fuera
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

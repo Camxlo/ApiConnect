@@ -1,0 +1,8 @@
+[2025-10-24 15:17:59] SMTP error: SMTP: MAIL FROM rechazado
+[2025-10-24 15:20:43] SMTP error: SMTP: MAIL FROM rechazado
+[2025-11-13 23:46:50] PHPMailer EXC: SMTP Error: Could not connect to SMTP host. Connection failed. stream_socket_enable_crypto(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed
+[2025-11-13 23:49:57] PHPMailer EXC: SMTP Error: Could not connect to SMTP host. Connection failed. stream_socket_enable_crypto(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed
+[2025-11-14 00:05:41] PHPMailer EXC: SMTP Error: Could not connect to SMTP host. Connection failed. stream_socket_enable_crypto(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed

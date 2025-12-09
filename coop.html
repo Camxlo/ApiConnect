@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Fuerza rutas relativas dentro de /apimonitor -->
+  <base href="/apimonitor/">
+  <script>window.API_BASE="/apimonitor";</script>
+  <script src="auth_guard.js" defer></script>
+
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Cooperativa · Reportes</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Work+Sans:wght@400;500;700;900"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root{
+      --primary-color:#f2b90d;
+      --secondary-color:#fcfbf8;
+      --text-color:#1c180d;
+      --subtle-text-color:#706b5e;
+      --border-color:#e8e2ce;
+      --accent-color:#f4f0e7;
+    }
+    body{ font-family:"Work Sans","Noto Sans",sans-serif; background:var(--secondary-color); color:var(--text-color);}
+    .material-symbols-outlined{ font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    /* utilidades usadas en clases Tailwind-like */
+    .border-border-color{ border-color:var(--border-color) !important; }
+    .bg-accent{ background-color:var(--accent-color) !important; }
+  </style>
+</head>
+
+<body>
+<div class="flex min-h-screen">
+  <!-- NAV -->
+  <aside class="w-64 bg-white border-r border-border-color p-6 flex flex-col">
+    <div class="flex items-center gap-3 mb-8">
+      <img src="https://st5.depositphotos.com/77796366/64800/v/600/depositphotos_648004930-stock-illustration-simple-bee-logo-vector-inspiration.jpg"
+           alt="Logo Api Connect"
+           class="w-12 h-12 rounded-full object-cover shadow-md"/>
+      <h1 class="text-lg font-bold">Api Connect</h1>
+    </div>
+
+    <nav class="flex flex-col gap-2">
+      <a class="flex items-center gap-3 px-4 py-2 rounded-md bg-[color:var(--primary-color)] text-gray-900 font-semibold" href="coop.html">
+        <span class="material-symbols-outlined">assessment</span><span>Reportes</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-600 font-medium" href="enfermedadescoop.html">
+        <span class="material-symbols-outlined">bug_report</span><span>Enfermedades</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 text-gray-700 font-medium" href="comcoop.html">
+        <span class="material-symbols-outlined">chat</span><span>Comentarios</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-8">
+    <!-- Encabezado con usuario -->
+    <header class="mb-6 flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold">Reportes de Apicultores</h1>
+        <p class="text-subtle-text-color">Consulta y descarga las lecturas de colmenas de los apicultores asociados.</p>
+      </div>
+      <!-- Acciones a la derecha -->
+      <div class="ml-auto relative">
+        <button id="btnUserMenu" class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100"
+                aria-haspopup="menu" aria-expanded="false" aria-label="Perfil">
+          <span class="material-symbols-outlined text-gray-600 text-3xl">account_circle</span>
+        </button>
+
+        <!-- Dropdown -->
+        <div id="userMenu"
+            class="hidden absolute right-0 mt-2 w-56 rounded-md border border-gray-200 bg-white shadow-lg">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-xs text-gray-500">Conectado como</p>
+            <p id="user-name" class="font-semibold">—</p>
+          </div>
+          <button onclick="ApiAuth && ApiAuth.logout()"
+                  class="w-full text-left px-4 py-2 hover:bg-gray-50">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS -->
+    <div class="bg-white p-4 rounded-lg shadow mb-6 flex flex-wrap gap-4 items-end">
+      <div class="flex-1 min-w-[220px]">
+        <label class="block text-sm font-medium">Buscar</label>
+        <input id="search" type="text" placeholder="Apicultor o colmena..."
+               class="w-full rounded-md border border-border-color bg-accent py-2 px-3"/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Desde</label>
+        <input id="dateFrom" type="date" class="rounded-md border border-border-color bg-accent py-2 px-3"/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Hasta</label>
+        <input id="dateTo" type="date" class="rounded-md border border-border-color bg-accent py-2 px-3"/>
+      </div>
+      <button id="btnExport" class="rounded-md bg-[color:var(--primary-color)] px-6 py-2 font-semibold">Exportar CSV</button>
+    </div>
+
+    <!-- TABLA -->
+    <section class="bg-white rounded-lg shadow p-4 overflow-x-auto">
+      <table id="tbl" class="w-full text-sm border border-border-color rounded-lg overflow-hidden">
+        <thead class="bg-[color:var(--primary-color)] text-gray-900">
+          <tr>
+            <th class="px-4 py-3 text-left font-semibold">Apicultor</th>
+            <th class="px-4 py-3 text-left font-semibold">Colmena</th>
+            <th class="px-4 py-3 text-left font-semibold">Temp. Int (°C)</th>
+            <th class="px-4 py-3 text-left font-semibold">Temp. Ext (°C)</th>
+            <th class="px-4 py-3 text-left font-semibold">Humedad (%)</th>
+            <th class="px-4 py-3 text-left font-semibold">CO₂</th>
+            <th class="px-4 py-3 text-left font-semibold">Fecha</th>
+            <th class="px-4 py-3 text-left font-semibold">Hora</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y border-border-color">
+          <!-- filas via JS -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script>
+// ================= CONFIG =================
+const API_BASE = window.API_BASE || '/apimonitor';
+
+// ================= ESTADO GLOBAL =================
+let data = []; // aquí se guardan las lecturas reales que vienen del backend
+
+const tbody = document.querySelector("#tbl tbody");
+
+// ================= RENDER TABLA =================
+function renderTable(rows){
+  tbody.innerHTML = rows.map((r,i)=>`
+    <tr class="${i%2===0?'bg-accent':'bg-white'} hover:bg-accent transition">
+      <td class="px-4 py-2">${r.apicultor}</td>
+      <td class="px-4 py-2">${r.colmena}</td>
+      <td class="px-4 py-2">${r.ti}</td>
+      <td class="px-4 py-2">${r.te}</td>
+      <td class="px-4 py-2">${r.hum}</td>
+      <td class="px-4 py-2">${r.co2}</td>
+      <td class="px-4 py-2">${r.fecha}</td>
+      <td class="px-4 py-2">${r.hora}</td>
+    </tr>
+  `).join("");
+}
+
+// ================= FILTROS (buscador + fechas) =================
+function aplicarFiltros(){
+  const term = document.getElementById("search").value.toLowerCase();
+  const from = document.getElementById("dateFrom").value;
+  const to   = document.getElementById("dateTo").value;
+
+  let filtered = data.filter(r =>
+    (r.apicultor.toLowerCase().includes(term) ||
+     r.colmena.toLowerCase().includes(term))
+  );
+
+  if (from) filtered = filtered.filter(r => r.fecha >= from);
+  if (to)   filtered = filtered.filter(r => r.fecha <= to);
+
+  renderTable(filtered);
+  return filtered;
+}
+
+// ================= CARGAR LECTURAS DE LA COOPERATIVA =================
+async function cargarLecturasCoop(){
+  try{
+    const res = await fetch(`${API_BASE}/backend/coop_lecturas.php`, {
+      credentials: 'include'
+    });
+
+    if(!res.ok){
+      console.error('Error al cargar lecturas:', res.status);
+      tbody.innerHTML = `
+        <tr><td colspan="8" class="px-4 py-4 text-center text-red-600">
+          No se pudieron cargar las lecturas de la cooperativa.
+        </td></tr>`;
+      return;
+    }
+
+    const json = await res.json();
+
+    // Normalizamos el formato que viene del backend
+    data = json.map(r => ({
+      apicultor: r.apicultor,
+      colmena:   r.colmena,
+      ti:        r.ti ?? r.temp_interna ?? r.temperatura_interna ?? '',
+      te:        r.te ?? r.temp_externa ?? r.temperatura_externa ?? '',
+      hum:       r.hum ?? r.humedad ?? '',
+      co2:       r.co2 ?? r.co2_level ?? '',
+      fecha:     r.fecha,   // yyyy-mm-dd
+      hora:      r.hora     // HH:MM:SS
+    }));
+
+    aplicarFiltros();
+  }catch(err){
+    console.error('Excepción cargando lecturas:', err);
+    tbody.innerHTML = `
+      <tr><td colspan="8" class="px-4 py-4 text-center text-red-600">
+        Error de conexión al cargar las lecturas.
+      </td></tr>`;
+  }
+}
+
+// ================= EVENTOS UI =================
+document.getElementById("search").addEventListener("input", aplicarFiltros);
+document.getElementById("dateFrom").addEventListener("change", aplicarFiltros);
+document.getElementById("dateTo").addEventListener("change", aplicarFiltros);
+
+// ================= EXPORTAR CSV =================
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  const rows = [["Apicultor","Colmena","Temp. Int","Temp. Ext","Humedad","CO₂","Fecha","Hora"]];
+  aplicarFiltros().forEach(r=>{
+    rows.push([r.apicultor, r.colmena, r.ti, r.te, r.hum, r.co2, r.fecha, r.hora]);
+  });
+  const csv = rows.map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "reportes_cooperativa.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ================= MENÚ USUARIO (igual que antes) =================
+(function(){
+    const btn = document.getElementById('btnUserMenu');
+    const menu = document.getElementById('userMenu');
+    if (!btn || !menu) return;
+
+    try {
+      const u = window.ApiAuth?.getUser?.();
+      if (u) document.getElementById('user-name').textContent = u.nombre || u.email || '';
+    } catch {}
+
+    btn.addEventListener('click', () => {
+      const open = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+})();
+
+// ================= PRIMERA CARGA =================
+cargarLecturasCoop();
+</script>
+</body>
+</html>
